@@ -194,9 +194,8 @@
     starterCache: new Map(),
     drafts: new Map(),
     starterRequest: 0,
-    controller: null,
-    requestTimedOut: false,
-    requestCancelled: false,
+    editorProblemId: null,
+    reviewRequest: null,
     result: null,
     usage: null
   };
@@ -393,42 +392,58 @@
 
   async function loadStarter(problem) {
     var editor = document.getElementById("solution-code");
+    var requestId = ++state.starterRequest;
+    state.editorProblemId = null;
+    editor.value = "";
+    editor.disabled = true;
+    updateCodeCount();
+    setJudgeBusy(Boolean(state.reviewRequest));
     if (state.drafts.has(problem.id)) {
       editor.value = state.drafts.get(problem.id);
+      state.editorProblemId = problem.id;
+      editor.disabled = false;
       updateCodeCount();
+      setJudgeBusy(Boolean(state.reviewRequest));
       return;
     }
     if (state.starterCache.has(problem.id)) {
       editor.value = state.starterCache.get(problem.id);
+      state.editorProblemId = problem.id;
+      editor.disabled = false;
       updateCodeCount();
+      setJudgeBusy(Boolean(state.reviewRequest));
       return;
     }
 
-    var requestId = ++state.starterRequest;
-    editor.disabled = true;
     try {
       var source = await fetchText("tools/systems-lab/" + problem.starter);
       state.starterCache.set(problem.id, source);
       if (requestId === state.starterRequest && state.selectedId === problem.id) {
         editor.value = source;
+        state.editorProblemId = problem.id;
       }
     } catch (error) {
-      showJudgeError(t("starterFailed") + " " + error.message);
-      if (requestId === state.starterRequest) editor.value = "";
+      if (requestId === state.starterRequest && state.selectedId === problem.id) {
+        showJudgeError(t("starterFailed") + " " + error.message);
+      }
     } finally {
-      if (requestId === state.starterRequest) {
+      if (requestId === state.starterRequest && state.selectedId === problem.id) {
         editor.disabled = false;
         updateCodeCount();
+        setJudgeBusy(Boolean(state.reviewRequest));
       }
     }
   }
 
   function selectProblem(problemId) {
-    if (state.selectedId) {
+    var problem = state.manifest.problems.find(function (candidate) { return candidate.id === problemId; });
+    if (!problem || state.selectedId === problem.id) return;
+    if (state.selectedId && state.editorProblemId === state.selectedId) {
       state.drafts.set(state.selectedId, document.getElementById("solution-code").value);
     }
-    var problem = state.manifest.problems.find(function (candidate) { return candidate.id === problemId; });
-    if (!problem) return;
+    cancelReview();
+    clearJudgeError();
+    document.getElementById("judge-status").textContent = "";
     state.selectedId = problem.id;
     state.result = null;
     state.usage = null;
@@ -633,7 +648,14 @@
     return fallback;
   }
 
-  async function callDeepSeek(apiKey, model, reviewInput, retry) {
+  function requireCurrentReview(request) {
+    if (state.reviewRequest !== request || state.selectedId !== request.problemId || request.controller.signal.aborted) {
+      throw new DOMException("Review request is no longer active", "AbortError");
+    }
+  }
+
+  async function callDeepSeek(apiKey, model, reviewInput, retry, request) {
+    requireCurrentReview(request);
     var requestBody = {
       model: model,
       messages: [
@@ -659,7 +681,7 @@
           "Content-Type": "application/json"
         },
         body: JSON.stringify(requestBody),
-        signal: state.controller.signal
+        signal: request.controller.signal
       });
     } catch (error) {
       if (error.name === "AbortError") throw error;
@@ -667,6 +689,7 @@
     }
 
     var raw = await response.text();
+    requireCurrentReview(request);
     var payload = null;
     try {
       payload = raw ? JSON.parse(raw) : null;
@@ -683,7 +706,7 @@
     if (!content) {
       if (!retry) {
         document.getElementById("judge-status").textContent = t("retryingEmpty");
-        return callDeepSeek(apiKey, model, reviewInput, true);
+        return callDeepSeek(apiKey, model, reviewInput, true, request);
       }
       throw new Error(t("emptyResponse"));
     }
@@ -699,13 +722,25 @@
   }
 
   function setJudgeBusy(busy) {
-    document.getElementById("judge-submit").disabled = busy;
+    document.getElementById("judge-submit").disabled = busy || state.editorProblemId !== state.selectedId;
     document.getElementById("judge-cancel").hidden = !busy;
     document.getElementById("judge-model").disabled = busy;
     document.getElementById("api-key").disabled = busy;
   }
 
+  function cancelReview(reason) {
+    var request = state.reviewRequest;
+    if (!request) return;
+    state.reviewRequest = null;
+    window.clearTimeout(request.timeout);
+    request.controller.abort();
+    setJudgeBusy(false);
+    document.getElementById("judge-status").textContent = "";
+    if (reason) showJudgeError(t(reason));
+  }
+
   async function submitReview() {
+    if (state.reviewRequest || state.editorProblemId !== state.selectedId) return;
     clearJudgeError();
     var problem = selectedProblem();
     var keyInput = document.getElementById("api-key");
@@ -719,15 +754,15 @@
     if (localOutput.length > MAX_LOCAL_OUTPUT_CHARS) return showJudgeError(t("outputTooLarge"));
     if (!state.judgePrompt.trim()) return showJudgeError(t("promptUnavailable"));
 
-    state.controller = new AbortController();
-    state.requestTimedOut = false;
-    state.requestCancelled = false;
+    var request = { controller: new AbortController(), problemId: problem.id, timeout: null };
+    state.reviewRequest = request;
+    state.result = null;
+    state.usage = null;
     setJudgeBusy(true);
     document.getElementById("judge-status").textContent = t("reviewing");
     document.getElementById("review-result").hidden = true;
-    var timeout = window.setTimeout(function () {
-      state.requestTimedOut = true;
-      state.controller.abort();
+    request.timeout = window.setTimeout(function () {
+      if (state.reviewRequest === request) cancelReview("timedOut");
     }, 180000);
 
     try {
@@ -735,24 +770,29 @@
         apiKey,
         document.getElementById("judge-model").value,
         buildReviewInput(problem, source, localOutput),
-        false
+        false,
+        request
       );
+      requireCurrentReview(request);
       state.result = response.result;
       state.usage = response.usage;
       renderReviewResult();
       document.getElementById("judge-status").textContent = t("reviewDone");
       document.getElementById("review-result").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
+      if (state.reviewRequest !== request) return;
       if (error.name === "AbortError") {
-        showJudgeError(state.requestTimedOut ? t("timedOut") : t("cancelled"));
+        showJudgeError(t("cancelled"));
       } else {
         showJudgeError(t("requestFailed") + error.message);
       }
       document.getElementById("judge-status").textContent = "";
     } finally {
-      window.clearTimeout(timeout);
-      state.controller = null;
-      setJudgeBusy(false);
+      window.clearTimeout(request.timeout);
+      if (state.reviewRequest === request) {
+        state.reviewRequest = null;
+        setJudgeBusy(false);
+      }
     }
   }
 
@@ -899,7 +939,11 @@
     document.getElementById("difficulty-filter").addEventListener("change", applyProblemFilters);
     document.getElementById("solution-code").addEventListener("input", function () {
       updateCodeCount();
-      if (state.selectedId) state.drafts.set(state.selectedId, this.value);
+      if (!this.disabled && state.selectedId) {
+        state.editorProblemId = state.selectedId;
+        state.drafts.set(state.selectedId, this.value);
+        setJudgeBusy(Boolean(state.reviewRequest));
+      }
     });
     document.getElementById("solution-code").addEventListener("keydown", function (event) {
       if (event.key === "Tab") {
@@ -913,9 +957,13 @@
       if (!problem || !window.confirm(t("confirmReset"))) return;
       var source = state.starterCache.get(problem.id);
       if (typeof source === "string") {
+        ++state.starterRequest;
         document.getElementById("solution-code").value = source;
+        document.getElementById("solution-code").disabled = false;
+        state.editorProblemId = problem.id;
         state.drafts.set(problem.id, source);
         updateCodeCount();
+        setJudgeBusy(Boolean(state.reviewRequest));
       } else {
         state.drafts.delete(problem.id);
         loadStarter(problem);
@@ -930,12 +978,11 @@
     });
     document.getElementById("judge-submit").addEventListener("click", submitReview);
     document.getElementById("judge-cancel").addEventListener("click", function () {
-      state.requestCancelled = true;
-      if (state.controller) state.controller.abort();
+      cancelReview("cancelled");
     });
     window.addEventListener("pagehide", function () {
       document.getElementById("api-key").value = "";
-      if (state.controller) state.controller.abort();
+      cancelReview();
     });
   }
 

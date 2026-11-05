@@ -691,13 +691,15 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(1.2rem, 5vw, 2.5
 .mermaid-scroll {
   min-width: 0;
   overflow: auto;
+  color-scheme: dark;
   max-height: 600px;
   padding: 1rem;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
-.mermaid-wrapper .mermaid {
+.mermaid-wrapper .mermaid,
+.mermaid-wrapper .diagram-image {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -706,9 +708,21 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(1.2rem, 5vw, 2.5
   min-height: 100%;
   margin: 0 auto;
 }
-.mermaid-wrapper .mermaid svg {
+.mermaid-wrapper .mermaid svg,
+.mermaid-wrapper .diagram-image img {
   display: block;
   margin: 0 auto;
+}
+.mermaid-wrapper .diagram-image img {
+  max-width: none;
+  background: transparent;
+}
+.image-wrapper:not(.is-mermaid-page-fullscreen) .diagram-image img {
+  cursor: zoom-in;
+}
+.image-wrapper .diagram-image img[role="button"]:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
 }
 .mermaid-controls {
   position: absolute;
@@ -1174,6 +1188,7 @@ body.mermaid-page-fullscreen-open {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   margin-left: 0;
   transition: margin-left 0.3s ease;
 }

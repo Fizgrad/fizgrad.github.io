@@ -1,0 +1,6 @@
+# Local CPU examples; Python 3.12+.
+qiskit==2.6.2
+qdk==1.33.1
+guppylang==1.2.0
+cirq-core==1.7.0
+pennylane==0.45.1

@@ -1,5 +1,102 @@
 [
   {
+    "title": "量子计算体系结构 从物理量子比特到程序与应用",
+    "titleEn": "Quantum Computing Architecture from Physical Qubits to Applications",
+    "slug": "quantum_architecture", "category": "quantum",
+    "description": "六层计算栈、跨层容错、量子网络与完整专题阅读入口",
+    "descriptionEn": "The six-layer computing stack, cross-layer fault tolerance, quantum networks, and a guide to the series."
+  },
+  {
+    "title": "量子状态与电路基础", "titleEn": "Quantum States and Circuit Fundamentals",
+    "slug": "quantum_foundations", "category": "quantum",
+    "description": "复振幅、相位、量子门、Bell 态、测量与反计算",
+    "descriptionEn": "Amplitudes, phase, gates, Bell states, measurement, and uncomputation."
+  },
+  {
+    "title": "物理量子比特与量子处理器", "titleEn": "Physical Qubits and Quantum Processors",
+    "slug": "quantum_hardware", "category": "quantum",
+    "description": "五类物理实现、连接限制、噪声、逻辑资源与目标描述",
+    "descriptionEn": "Five hardware modalities, connectivity, noise, logical resources, and target descriptions."
+  },
+  {
+    "title": "量子设备操作与控制", "titleEn": "Quantum Device Operations and Control",
+    "slug": "quantum_control", "category": "quantum",
+    "description": "原生门、信号、读出、复位、时序与在线校准",
+    "descriptionEn": "Native operations, control signals, readout, reset, timing, and online calibration."
+  },
+  {
+    "title": "量子运行时与经典量子混合执行", "titleEn": "Quantum Runtimes and Hybrid Execution",
+    "slug": "quantum_runtime", "category": "quantum",
+    "description": "作业、Shots、主机回路、设备反馈、结果映射与解码",
+    "descriptionEn": "Jobs, shots, host loops, device feedback, result mappings, and decoding."
+  },
+  {
+    "title": "量子编程语言与资源语义", "titleEn": "Quantum Programming Languages and Resource Semantics",
+    "slug": "quantum_languages", "category": "quantum",
+    "description": "量子资源、所有权、借用、反计算与多阶段程序",
+    "descriptionEn": "Quantum resources, ownership, borrowing, uncomputation, and program staging."
+  },
+  {
+    "title": "Q# 量子程序 操作 可逆组合与目标能力", "titleEn": "Q# Operations, Reversible Composition, and Target Capabilities",
+    "slug": "quantum_qsharp", "category": "quantum",
+    "description": "Bell 程序、QDK、Operation、Functor、within apply 与 QIR",
+    "descriptionEn": "A Bell program, the QDK, operations, functors, within/apply, and QIR."
+  },
+  {
+    "title": "Guppy 线性类型 所有权与混合程序", "titleEn": "Guppy Linear Types, Ownership, and Hybrid Programs",
+    "slug": "quantum_guppy", "category": "quantum",
+    "description": "可运行编译示例、资源错误反例、Measurement、借用与 HUGR",
+    "descriptionEn": "Compilable examples, resource-error tests, measurements, borrowing, and HUGR."
+  },
+  {
+    "title": "Qiskit Cirq 与 PennyLane 从电路构造到采样", "titleEn": "Qiskit, Cirq, and PennyLane from Circuits to Sampling",
+    "slug": "quantum_sdks", "category": "quantum",
+    "description": "电路对象、模拟、目标编译、期望值、梯度与 Catalyst",
+    "descriptionEn": "Circuit objects, simulation, target compilation, expectations, gradients, and Catalyst."
+  },
+  {
+    "title": "CUDA-Q 量子内核与异构执行", "titleEn": "CUDA-Q Quantum Kernels and Heterogeneous Execution",
+    "slug": "quantum_cudaq", "category": "quantum",
+    "description": "Python/C++ 内核、CPU/GPU/QPU 分工与 Logical 预览层",
+    "descriptionEn": "Python/C++ kernels, CPU/GPU/QPU roles, and the Logical preview layer."
+  },
+  {
+    "title": "量子程序表示 电路 IR OpenQASM QIR 与 HUGR", "titleEn": "Quantum IRs, OpenQASM, QIR, and HUGR",
+    "slug": "quantum_ir", "category": "quantum",
+    "description": "程序依赖、Profile、资源句柄、多层表示与转换契约",
+    "descriptionEn": "Dependencies, profiles, resource handles, multi-level representations, and lowering contracts."
+  },
+  {
+    "title": "量子编译器 语义保持 门综合与优化", "titleEn": "Quantum Compilers, Semantics, Gate Synthesis, and Optimization",
+    "slug": "quantum_compiler", "category": "quantum",
+    "description": "量子效果、相位、局部重写、近似预算、Pass 与验证闭环",
+    "descriptionEn": "Quantum effects, phase, local rewrites, approximation budgets, passes, and validation."
+  },
+  {
+    "title": "量子布局 路由与调度", "titleEn": "Quantum Layout, Routing, and Scheduling",
+    "slug": "quantum_mapping", "category": "quantum",
+    "description": "耦合图、SWAP、最终置换、前瞻搜索与时序成本",
+    "descriptionEn": "Coupling graphs, SWAPs, final permutations, lookahead, and timing costs."
+  },
+  {
+    "title": "量子纠错与容错编译", "titleEn": "Quantum Error Correction and Fault-Tolerant Compilation",
+    "slug": "quantum_fault_tolerance", "category": "quantum",
+    "description": "Syndrome、解码、码距、逻辑门、魔法态与资源预算",
+    "descriptionEn": "Syndromes, decoding, code distance, logical gates, magic states, and resource budgets."
+  },
+  {
+    "title": "量子算法与应用 从目标函数到完整任务成本", "titleEn": "Quantum Algorithms, Applications, and End-to-End Costs",
+    "slug": "quantum_algorithms", "category": "quantum",
+    "description": "量子模拟、VQE、QAOA、相位估计、Shor 与收益评估",
+    "descriptionEn": "Simulation, VQE, QAOA, phase estimation, Shor, and application-level evaluation."
+  },
+  {
+    "title": "量子通信与分布式量子计算", "titleEn": "Quantum Communication and Distributed Quantum Computing",
+    "slug": "quantum_networks", "category": "quantum",
+    "description": "QKD、传态、纠缠资源、远程门与网络感知编译",
+    "descriptionEn": "QKD, teleportation, entanglement resources, remote gates, and network-aware compilation."
+  },
+  {
     "title": "编译器与高性能系统算法",
     "titleEn": "Algorithms for Compilers and High-Performance Systems",
     "slug": "compiler_algorithms",

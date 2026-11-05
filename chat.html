@@ -689,6 +689,7 @@
       var usageCumulativeEl = document.getElementById("usage-cumulative");
       var cumulativeUsageTotal = 0;
       var isStreaming = false;
+      var activeRequest = null;
       var isPinned = true;
 
       function formatTokenCount(value) {
@@ -940,7 +941,37 @@
         return prefix + generated;
       }
 
+      function isCurrentRequest(request) {
+        return activeRequest === request;
+      }
+
+      function cancelReader(reader) {
+        if (!reader) return;
+        try {
+          Promise.resolve(reader.cancel()).catch(function () {});
+        } catch (error) {}
+      }
+
+      function finishRequest(request) {
+        if (!isCurrentRequest(request)) return;
+        activeRequest = null;
+        if (request.renderTimer) {
+          clearTimeout(request.renderTimer);
+          request.renderTimer = 0;
+        }
+        cancelReader(request.reader);
+        isStreaming = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = t("sendBtn");
+      }
+
       function clearChat() {
+        var request = activeRequest;
+        if (request) {
+          // Invalidate callbacks before abort/cancel can settle their promises.
+          finishRequest(request);
+          request.controller.abort();
+        }
         messages = [];
         var empty = document.createElement("div");
         empty.className = "chat-empty";
@@ -1032,6 +1063,7 @@
         }
 
         var bubble = addMessage("assistant", "", requestMode);
+        var assistantMessage = messages[messages.length - 1];
         var typing = document.createElement("span");
         typing.className = "chat-typing";
         typing.dataset.i18n = "thinkingText";
@@ -1040,6 +1072,12 @@
         isStreaming = true;
         sendBtn.disabled = true;
         sendBtn.textContent = t("genBtn");
+        var request = {
+          controller: new AbortController(),
+          reader: null,
+          renderTimer: 0
+        };
+        activeRequest = request;
 
         var url = getRequestUrl(requestMode);
         var bodyObj;
@@ -1084,8 +1122,13 @@
             "Content-Type": "application/json",
             "Authorization": "Bearer " + cfg.apikey
           },
-          body: body
+          body: body,
+          signal: request.controller.signal
         }).then(function (res) {
+          if (!isCurrentRequest(request)) {
+            cancelReader(res.body);
+            return;
+          }
           if (!res.ok) {
             return res.text().then(function (errText) {
               throw new Error("HTTP " + res.status + ": " + errText);
@@ -1093,13 +1136,14 @@
           }
           if (!requestStream) {
             return res.json().then(function (json) {
+              if (!isCurrentRequest(request)) return;
               var choice = json.choices && json.choices[0];
               var msg = !isFim && choice && choice.message;
               var generatedText = isFim ? ((choice && choice.text) || "") : ((msg && msg.content) || "");
               var plainText = isPrefix ? mergeAssistantPrefix(assistantPrefix, generatedText) : generatedText;
               var emptyJsonResult = !isFim && requestRespformat === "json_object" && !plainText.trim();
               if (emptyJsonResult) plainText = "";
-              messages[messages.length - 1].content = plainText;
+              assistantMessage.content = plainText;
               var displayText = "";
               if (msg && msg.reasoning_content) {
                 displayText += '<details class="chat-reasoning"><summary>' + t("reasoning") + '</summary><div class="chat-reasoning-content">' + msg.reasoning_content.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>") + '</div></details>\n\n';
@@ -1110,27 +1154,25 @@
                 updateUsageDisplay(json.usage, true);
                 displayText += "\n\n" + buildUsageMarkup(json.usage);
               }
-              isStreaming = false;
-              sendBtn.disabled = false;
-              sendBtn.textContent = t("sendBtn");
               bubble.className = "chat-bubble markdown-body";
               renderMarkdown(displayText, bubble, true);
               if (emptyJsonResult || (choice && choice.finish_reason === "insufficient_system_resource")) {
                 appendRetryButton(bubble, text, requestMode);
               }
+              finishRequest(request);
             });
           }
           if (!res.body || typeof res.body.getReader !== "function") {
             throw new Error("Streaming response body is unavailable");
           }
           var reader = res.body.getReader();
+          request.reader = reader;
           var decoder = new TextDecoder();
           var generatedText = "";
           var reasoningText = "";
           var finishReason = "";
           var usageData = null;
           var buffer = "";
-          var streamRenderTimer = 0;
           var streamFinalized = false;
           var sawDone = false;
           var streamParseFailed = false;
@@ -1152,7 +1194,7 @@
           }
 
           function renderStreamingContent() {
-            if (streamFinalized) return;
+            if (streamFinalized || !isCurrentRequest(request)) return;
             ensureStreamingLayout();
             if (reasoningText) {
               if (!reasoningDetails) {
@@ -1174,34 +1216,29 @@
           }
 
           function scheduleStreamingRender() {
-            if (streamFinalized || streamRenderTimer) return;
+            if (streamFinalized || request.renderTimer || !isCurrentRequest(request)) return;
             var renderedSize = getOutputText().length + reasoningText.length;
             var delay = renderedSize > 262144 ? 750
               : renderedSize > 65536 ? 300
               : renderedSize > 16384 ? 160
               : 80;
-            streamRenderTimer = setTimeout(function () {
-              streamRenderTimer = 0;
+            request.renderTimer = setTimeout(function () {
+              request.renderTimer = 0;
               renderStreamingContent();
             }, delay);
           }
 
           function finalizeStream(interrupted) {
-            if (streamFinalized) return;
+            if (streamFinalized || !isCurrentRequest(request)) return;
             streamFinalized = true;
-            if (streamRenderTimer) {
-              clearTimeout(streamRenderTimer);
-              streamRenderTimer = 0;
+            if (request.renderTimer) {
+              clearTimeout(request.renderTimer);
+              request.renderTimer = 0;
             }
-            isStreaming = false;
-            sendBtn.disabled = false;
-            sendBtn.textContent = t("sendBtn");
             var fullText = getOutputText();
             var emptyJsonResult = !isFim && requestRespformat === "json_object" && !fullText.trim();
             if (emptyJsonResult) fullText = "";
-            if (messages.length > 0) {
-              messages[messages.length - 1].content = fullText;
-            }
+            assistantMessage.content = fullText;
             var finalContent = "";
             if (reasoningText) {
               finalContent += '<details class="chat-reasoning"><summary>' + t("reasoning") + '</summary><div class="chat-reasoning-content">' + reasoningText.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>") + '</div></details>\n\n';
@@ -1220,6 +1257,7 @@
             if (emptyJsonResult || interrupted || finishReason === "insufficient_system_resource") {
               appendRetryButton(bubble, text, requestMode);
             }
+            finishRequest(request);
           }
 
           function processSseLine(rawLine) {
@@ -1288,7 +1326,9 @@
           }
 
           function readChunk() {
-            reader.read().then(function (chunk) {
+            if (!isCurrentRequest(request)) return Promise.resolve();
+            return reader.read().then(function (chunk) {
+              if (!isCurrentRequest(request)) return;
               if (chunk.done) {
                 buffer += decoder.decode();
                 processBufferedLines(true);
@@ -1300,18 +1340,19 @@
                 finalizeStream(streamParseFailed);
                 return;
               }
-              readChunk();
+              return readChunk();
             }).catch(function () {
               finalizeStream(true);
             });
           }
-          readChunk();
+          return readChunk();
         }).catch(function (err) {
-          isStreaming = false;
-          sendBtn.disabled = false;
-          sendBtn.textContent = t("sendBtn");
+          if (!isCurrentRequest(request)) return;
           showRequestError(bubble, err);
-          messages.pop();
+          var messageIndex = messages.indexOf(assistantMessage);
+          if (messageIndex !== -1) messages.splice(messageIndex, 1);
+        }).finally(function () {
+          finishRequest(request);
         });
       }
     })();

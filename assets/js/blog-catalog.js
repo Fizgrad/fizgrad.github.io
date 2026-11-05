@@ -13,6 +13,11 @@
       descriptionEn: "Clang, LLVM, MLIR, and compiler algorithms.", color: "#22d3ee"
     },
     {
+      id: "quantum", title: "量子计算与编译", titleEn: "Quantum Computing & Compilation",
+      description: "量子体系结构、编程语言、编译器与容错执行",
+      descriptionEn: "Quantum architecture, programming languages, compilers, and fault-tolerant execution.", color: "#a78bfa"
+    },
+    {
       id: "gpu", title: "GPU 与 CUDA", titleEn: "GPU & CUDA",
       description: "CUDA 编程、并行原语与 GPU 编译",
       descriptionEn: "CUDA programming, parallel primitives, and GPU compilation.", color: "#34d399"

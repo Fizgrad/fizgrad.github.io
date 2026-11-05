@@ -241,6 +241,52 @@ try {
     await evaluate(`document.getElementById('lang-toggle').click()`);
     await checkWidth();
   }
+  for (const language of ['zh', 'en']) {
+    await evaluate(`localStorage.setItem('lang', ${JSON.stringify(language)})`);
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, session);
+    await navigate('/', `document.querySelectorAll('.blog-folder').length === ${groups.length}`);
+    await evaluate(`document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 0)`);
+    assert.equal(await evaluate(`document.getElementById('nav-hamburger').getAttribute('aria-expanded')`), 'false');
+    await evaluate(`document.getElementById('nav-hamburger').click(); document.querySelector('#nav-menu a').focus()`);
+    assert.equal(await evaluate(`document.body.style.overflow`), 'hidden');
+    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, session);
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, session);
+    await waitFor(`!document.getElementById('nav-menu').classList.contains('open')`);
+    assert.equal(await evaluate(`document.body.style.overflow`), '');
+    assert.equal(await evaluate(`document.activeElement === document.getElementById('nav-hamburger')`), true, 'Escape did not restore menu focus');
+
+    // Existing inline locks survive opening/closing; outside changes are not overwritten.
+    await evaluate(`document.body.style.overflow = 'clip'; document.getElementById('nav-hamburger').click(); document.getElementById('nav-overlay').click()`);
+    assert.equal(await evaluate(`document.body.style.overflow`), 'clip');
+    await evaluate(`document.body.style.overflow = 'hidden'; document.getElementById('nav-hamburger').click(); document.getElementById('nav-overlay').click()`);
+    assert.equal(await evaluate(`document.body.style.overflow`), 'hidden');
+    await evaluate(`document.body.style.overflow = ''; document.getElementById('nav-hamburger').click(); document.body.style.overflow = 'clip'; document.getElementById('nav-overlay').click()`);
+    assert.equal(await evaluate(`document.body.style.overflow`), 'clip');
+    await evaluate(`document.body.style.overflow = ''`);
+
+    for (const desktopWidth of [481, 1024]) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 480, height: 844, deviceScaleFactor: 1, mobile: true }, session);
+      await evaluate(`window.scrollTo(0, 0); document.getElementById('nav-hamburger').click()`);
+      assert.equal(await evaluate(`document.getElementById('nav-menu').classList.contains('open')`), true);
+      await cdp('Emulation.setDeviceMetricsOverride', { width: desktopWidth, height: 844, deviceScaleFactor: 1, mobile: false }, session);
+      await waitFor(`!document.getElementById('nav-menu').classList.contains('open') && document.body.style.overflow === ''`);
+      assert.equal(await evaluate(`document.getElementById('nav-overlay').classList.contains('open')`), false);
+      assert.equal(await evaluate(`document.getElementById('nav-hamburger').getAttribute('aria-expanded')`), 'false');
+      await evaluate(`window.scrollTo(0, 0)`);
+      await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: desktopWidth - 40, y: 500, deltaY: 650, deltaX: 0 }, session);
+      await waitFor('scrollY > 300');
+      await checkWidth();
+      if (desktopWidth === 1024) await screenshot('menu-rotation-' + language);
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, session);
+      await evaluate(`document.getElementById('nav-hamburger').click()`);
+      assert.equal(await evaluate(`document.getElementById('nav-menu').classList.contains('open')`), true, 'Menu cannot reopen after rotation');
+      await evaluate(`document.getElementById('nav-overlay').click()`);
+    }
+    await evaluate(`document.getElementById('nav-hamburger').click(); document.getElementById('lang-toggle').click()`);
+    assert.equal(await evaluate(`document.getElementById('nav-menu').classList.contains('open')`), false, 'Language switch left the menu open');
+    assert.equal(await evaluate(`document.body.style.overflow`), '');
+  }
+  console.log('PASS: bilingual mobile menus, Escape/focus, saved scroll locks, 480/481 and desktop rotation, and native wheel scrolling');
   assert.deepEqual(exceptions, [], 'uncaught browser exceptions');
   console.log(`PASS: desktop and 390/320px mobile layouts; screenshots: ${output}`);
 } finally {

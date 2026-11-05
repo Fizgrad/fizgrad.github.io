@@ -751,15 +751,30 @@
     var navMenu = document.getElementById("nav-menu");
     var navOverlay = document.getElementById("nav-overlay");
     var bodyEl = document.body;
+    var closeMenu = null;
     if (hamburger && navMenu) {
-      function closeMenu() {
+      var mobileMenu = window.matchMedia("(max-width: 480px)");
+      var previousBodyOverflow = null;
+      hamburger.setAttribute("aria-controls", navMenu.id);
+      hamburger.setAttribute("aria-expanded", "false");
+      closeMenu = function (restoreFocus) {
+        var wasOpen = navMenu.classList.contains("open");
         navMenu.classList.remove("open");
         hamburger.classList.remove("open");
         hamburger.setAttribute("aria-expanded", "false");
         if (navOverlay) navOverlay.classList.remove("open");
-        bodyEl.style.overflow = "";
-      }
+        if (previousBodyOverflow !== null) {
+          // Restore this menu's lock without clearing another component's change.
+          if (bodyEl.style.overflow === "hidden") bodyEl.style.overflow = previousBodyOverflow;
+          previousBodyOverflow = null;
+        }
+        if (wasOpen && restoreFocus === true && mobileMenu.matches) {
+          hamburger.focus({ preventScroll: true });
+        }
+      };
       function openMenu() {
+        if (!mobileMenu.matches || navMenu.classList.contains("open")) return;
+        previousBodyOverflow = bodyEl.style.overflow;
         navMenu.classList.add("open");
         hamburger.classList.add("open");
         hamburger.setAttribute("aria-expanded", "true");
@@ -771,16 +786,27 @@
         else { openMenu(); }
       });
       if (navOverlay) {
-        navOverlay.addEventListener("click", closeMenu);
+        navOverlay.addEventListener("click", function () { closeMenu(true); });
       }
       navMenu.querySelectorAll("a").forEach(function (link) {
         link.addEventListener("click", closeMenu);
       });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && navMenu.classList.contains("open")) {
+          event.preventDefault();
+          closeMenu(true);
+        }
+      });
+      function updateMenuBreakpoint() {
+        if (!mobileMenu.matches) closeMenu();
+      }
+      if (mobileMenu.addEventListener) mobileMenu.addEventListener("change", updateMenuBreakpoint);
+      else mobileMenu.addListener(updateMenuBreakpoint);
     }
     if (toggle) {
       toggle.addEventListener("click", function () {
         applyLang(lang === "zh" ? "en" : "zh", false);
-        if (navMenu && navMenu.classList.contains("open")) {
+        if (closeMenu && navMenu && navMenu.classList.contains("open")) {
           closeMenu();
         }
       });

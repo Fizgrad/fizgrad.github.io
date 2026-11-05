@@ -360,6 +360,9 @@
             MathJax.typesetPromise([container]).catch(function () {});
           }
           MarkdownCode.attachCopyButtons(container, { label: t });
+          if (typeof MermaidViewer !== "undefined") {
+            MermaidViewer.attachImages(container, { label: t });
+          }
           var mermaidBlocks = container.querySelectorAll("pre code.language-mermaid");
           if (mermaidBlocks.length > 0 && typeof mermaid !== "undefined") {
             mermaid.initialize(MermaidViewer.config());

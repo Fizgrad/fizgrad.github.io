@@ -58,13 +58,19 @@
     return wrappers;
   }
 
-  function getSvg(state) {
-    return state.diagram.querySelector("svg");
+  function getMedia(state) {
+    return state.diagram.querySelector(state.kind === "image" ? "img" : "svg");
   }
 
   function measure(state) {
-    var svg = getSvg(state);
+    var svg = getMedia(state);
     if (!svg) return false;
+    if (state.kind === "image") {
+      if (!svg.complete || !svg.naturalWidth || !svg.naturalHeight) return false;
+      state.baseWidth = svg.naturalWidth;
+      state.baseHeight = svg.naturalHeight;
+      return true;
+    }
 
     var width = 0;
     var height = 0;
@@ -107,29 +113,49 @@
     state.zoomIn.setAttribute("title", zoomInLabel);
     state.zoomOut.setAttribute("aria-label", zoomOutLabel);
     state.zoomOut.setAttribute("title", zoomOutLabel);
-    state.zoomIn.disabled = state.scale >= MAX_SCALE - 0.001;
-    state.zoomOut.disabled = state.scale <= MIN_SCALE + 0.001;
+    var ready = state.kind !== "image" || measure(state);
+    state.zoomIn.disabled = !ready || state.scale >= MAX_SCALE - 0.001;
+    state.zoomOut.disabled = !ready || state.scale <= MIN_SCALE + 0.001;
+    state.fullscreen.disabled = !ready && !state.active;
 
     state.fullscreen.setAttribute("aria-label", fullscreenLabel);
     state.fullscreen.setAttribute("title", fullscreenLabel);
     state.fullscreen.setAttribute("aria-pressed", String(state.active));
     if (state.active) {
+      state.wrapper.setAttribute("aria-label", state.kind === "image" && getMedia(state).alt
+        ? getMedia(state).alt : text(state, "diagramControls", "Diagram controls"));
       state.fullscreen.textContent = "\u2190 " + fullscreenLabel;
     } else {
       state.fullscreen.replaceChildren(state.fullscreenIcon);
     }
+    if (state.kind === "image") {
+      var image = getMedia(state);
+      image.tabIndex = ready && !state.active ? 0 : -1;
+      image.setAttribute("role", ready && !state.active ? "button" : "img");
+      if (ready && !state.active) {
+        image.setAttribute("aria-label", (image.alt ? image.alt + " — " : "") + fullscreenLabel);
+        image.setAttribute("aria-haspopup", "dialog");
+        image.title = fullscreenLabel;
+      } else {
+        image.removeAttribute("aria-label");
+        image.removeAttribute("aria-haspopup");
+        image.removeAttribute("title");
+      }
+    }
   }
 
   function applyScale(state) {
-    var svg = getSvg(state);
+    var svg = getMedia(state);
     if (!svg && !measure(state)) return;
-    svg = getSvg(state);
+    svg = getMedia(state);
     if (!state.baseWidth || !state.baseHeight) {
       if (!measure(state)) return;
     }
 
-    svg.removeAttribute("width");
-    svg.removeAttribute("height");
+    if (state.kind !== "image") {
+      svg.removeAttribute("width");
+      svg.removeAttribute("height");
+    }
     svg.style.maxWidth = "none";
     svg.style.width = Math.max(1, state.baseWidth * state.scale) + "px";
     svg.style.height = Math.max(1, state.baseHeight * state.scale) + "px";
@@ -147,6 +173,7 @@
 
   function changeScale(state, delta) {
     if (!state.baseWidth && !measure(state)) return;
+    if (state.kind === "image" && !state.active) state.autoInline = false;
 
     var scroll = state.scroll;
     var horizontalRatio = scroll.scrollWidth
@@ -157,12 +184,24 @@
       : 0.5;
 
     state.scale = clamp(
-      Math.round((state.scale + delta) * 100) / 100,
+      Math.round((state.scale + delta) * 1000000) / 1000000,
       MIN_SCALE,
       MAX_SCALE
     );
     applyScale(state);
     centerAfterResize(state, horizontalRatio, verticalRatio);
+  }
+
+  function fitInlineImage(state) {
+    if (!measure(state) || !state.scroll.clientWidth) return;
+    var style = global.getComputedStyle(state.scroll);
+    var horizontalPadding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    var verticalPadding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+    var availableWidth = Math.max(1, state.scroll.clientWidth - horizontalPadding);
+    var availableHeight = Math.max(1, (parseFloat(style.maxHeight) || 600) - verticalPadding);
+    state.scale = clamp(Math.min(1, availableWidth / state.baseWidth, availableHeight / state.baseHeight), MIN_SCALE, MAX_SCALE);
+    state.inlineWidth = state.scroll.clientWidth;
+    applyScale(state);
   }
 
   function fitPageFullscreen(state) {
@@ -186,13 +225,22 @@
     centerAfterResize(state, 0.5, 0.5);
   }
 
-  function savePosition(state) {
+  function focusWithoutScrolling(element) {
+    try {
+      element.focus({ preventScroll: true });
+    } catch (error) {
+      element.focus();
+    }
+  }
+
+  function savePosition(state, trigger) {
     state.restore = {
       scale: state.scale,
       scrollLeft: state.scroll.scrollLeft,
       scrollTop: state.scroll.scrollTop,
       pageX: global.scrollX || 0,
-      pageY: global.scrollY || 0
+      pageY: global.scrollY || 0,
+      focusTarget: trigger || document.activeElement
     };
   }
 
@@ -203,15 +251,16 @@
     state.scale = restore.scale;
     applyScale(state);
     global.requestAnimationFrame(function () {
+      if (state.active || state.restore !== restore) return;
       state.scroll.scrollLeft = restore.scrollLeft;
       state.scroll.scrollTop = restore.scrollTop;
-      if (document.activeElement !== state.fullscreen) {
-        try {
-          state.fullscreen.focus({ preventScroll: true });
-        } catch (error) {
-          state.fullscreen.focus();
-        }
+      if (activeWrapper && activeWrapper !== state.wrapper) {
+        state.restore = null;
+        return;
       }
+      var focusTarget = restore.focusTarget && restore.focusTarget.isConnected
+        && restore.focusTarget !== document.body ? restore.focusTarget : state.fullscreen;
+      focusWithoutScrolling(focusTarget);
       try {
         global.scrollTo({ left: restore.pageX, top: restore.pageY, behavior: "auto" });
       } catch (error) {
@@ -230,16 +279,23 @@
     state.active = active;
     state.wrapper.classList.toggle("is-mermaid-page-fullscreen", active);
     if (active) {
+      state.wrapper.setAttribute("role", "dialog");
+      state.wrapper.setAttribute("aria-modal", "true");
       activeWrapper = state.wrapper;
       document.body.classList.add("mermaid-page-fullscreen-open");
       updateControls(state);
       global.requestAnimationFrame(function () {
+        if (!state.active) return;
         fitPageFullscreen(state);
+        focusWithoutScrolling(state.fullscreen);
       });
       return;
     }
 
     document.body.classList.remove("mermaid-page-fullscreen-open");
+    state.wrapper.removeAttribute("role");
+    state.wrapper.removeAttribute("aria-modal");
+    state.wrapper.removeAttribute("aria-label");
     if (state.pagePlaceholder && state.pagePlaceholder.parentNode) {
       state.pagePlaceholder.parentNode.insertBefore(
         state.wrapper,
@@ -255,13 +311,13 @@
     restorePosition(state);
   }
 
-  function enterPageFullscreen(state) {
-    if (state.active) return;
+  function enterPageFullscreen(state, trigger) {
+    if (state.active || !measure(state)) return;
     if (activeWrapper && activeWrapper !== state.wrapper && states.has(activeWrapper)) {
       setActive(states.get(activeWrapper), false);
     }
 
-    savePosition(state);
+    savePosition(state, trigger);
     if (state.wrapper.parentNode && state.wrapper.parentNode !== document.body) {
       state.pagePlaceholder = document.createComment("mermaid-page-fullscreen-placeholder");
       state.wrapper.parentNode.insertBefore(state.pagePlaceholder, state.wrapper);
@@ -274,9 +330,9 @@
     if (state.active) setActive(state, false);
   }
 
-  function togglePageFullscreen(state) {
+  function togglePageFullscreen(state, trigger) {
     if (state.active) leavePageFullscreen(state);
-    else enterPageFullscreen(state);
+    else enterPageFullscreen(state, trigger);
   }
 
   function ensureGlobalListeners() {
@@ -286,6 +342,17 @@
       if (event.key === "Escape" && activeWrapper && states.has(activeWrapper)) {
         event.preventDefault();
         leavePageFullscreen(states.get(activeWrapper));
+      } else if (event.key === "Tab" && activeWrapper && states.has(activeWrapper)) {
+        var buttons = Array.from(activeWrapper.querySelectorAll("button:not(:disabled)"));
+        var first = buttons[0];
+        var last = buttons[buttons.length - 1];
+        if (!first) return;
+        if (!activeWrapper.contains(document.activeElement)
+            || (event.shiftKey && document.activeElement === first)
+            || (!event.shiftKey && document.activeElement === last)) {
+          event.preventDefault();
+          focusWithoutScrolling(event.shiftKey ? last : first);
+        }
       }
     });
     global.addEventListener("resize", function () {
@@ -322,18 +389,23 @@
   }
 
   function createDiagram(source, options) {
-    var settings = options || {};
-    var wrapper = document.createElement("div");
-    wrapper.className = "mermaid-wrapper";
-
-    var scroll = document.createElement("div");
-    scroll.className = "mermaid-scroll";
     var diagram = document.createElement("div");
     diagram.className = "mermaid";
     diagram.textContent = source;
+    return createViewer(diagram, "mermaid", options);
+  }
+
+  function createViewer(diagram, kind, options) {
+    var settings = options || {};
+    // Phrasing elements also allow images inside paragraphs to keep valid markup.
+    var tagName = kind === "image" ? "span" : "div";
+    var wrapper = document.createElement(tagName);
+    wrapper.className = "mermaid-wrapper" + (kind === "image" ? " image-wrapper" : "");
+    var scroll = document.createElement(tagName);
+    scroll.className = "mermaid-scroll";
     scroll.appendChild(diagram);
 
-    var controls = document.createElement("div");
+    var controls = document.createElement(tagName);
     controls.className = "mermaid-controls";
     controls.setAttribute("role", "toolbar");
     var zoomIn = makeButton("mermaid-zoom-btn", "zoom-in", "+");
@@ -352,6 +424,7 @@
 
     var state = {
       wrapper: wrapper,
+      kind: kind,
       scroll: scroll,
       diagram: diagram,
       controls: controls,
@@ -365,22 +438,87 @@
       baseHeight: 0,
       restore: null,
       pagePlaceholder: null,
-      active: false
+      active: false,
+      autoInline: kind === "image",
+      inlineWidth: 0
     };
     states.set(wrapper, state);
     ensureGlobalListeners();
 
-    zoomIn.addEventListener("click", function () {
+    zoomIn.addEventListener("click", function (event) {
+      event.preventDefault();
       changeScale(state, SCALE_STEP);
     });
-    zoomOut.addEventListener("click", function () {
+    zoomOut.addEventListener("click", function (event) {
+      event.preventDefault();
       changeScale(state, -SCALE_STEP);
     });
-    fullscreen.addEventListener("click", function () {
-      togglePageFullscreen(state);
+    fullscreen.addEventListener("click", function (event) {
+      event.preventDefault();
+      togglePageFullscreen(state, fullscreen);
     });
     updateControls(state);
     return wrapper;
+  }
+
+  function createImage(image, options) {
+    var diagram = document.createElement("span");
+    diagram.className = "diagram-image";
+    diagram.appendChild(image);
+    var wrapper = createViewer(diagram, "image", options);
+    var state = states.get(wrapper);
+    function loaded() {
+      updateControls(state);
+      global.requestAnimationFrame(function () {
+        if (!wrapper.isConnected || !measure(state)) return;
+        if (state.active) fitPageFullscreen(state);
+        else if (state.autoInline) fitInlineImage(state);
+        else applyScale(state);
+      });
+    }
+    image.addEventListener("load", loaded);
+    image.addEventListener("error", function () { updateControls(state); });
+    image.addEventListener("click", function (event) {
+      event.preventDefault();
+      enterPageFullscreen(state, image);
+    });
+    image.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        enterPageFullscreen(state, image);
+      }
+    });
+    if (typeof global.ResizeObserver === "function") {
+      var observer = new global.ResizeObserver(function () {
+        if (state.autoInline && !state.active && state.scroll.clientWidth !== state.inlineWidth) {
+          fitInlineImage(state);
+        }
+      });
+      observer.observe(wrapper);
+    }
+    // Covers both cached images and load events after insertion.
+    loaded();
+    return wrapper;
+  }
+
+  function attachImages(root, options) {
+    if (!root || !root.querySelectorAll) return;
+    Array.from(root.querySelectorAll("img")).forEach(function (image) {
+      if (image.closest(".mermaid-wrapper")) return;
+      var target = image;
+      var link = image.closest("a");
+      if (link) {
+        // Preserve captions while turning image links into in-page previews.
+        link.replaceWith.apply(link, Array.from(link.childNodes));
+      }
+      var parent = target.parentElement;
+      if (parent && parent.tagName === "P" && parent.children.length === 1 && !parent.textContent.trim()) {
+        target = parent;
+      }
+      var placeholder = document.createComment("image-viewer-placeholder");
+      target.replaceWith(placeholder);
+      placeholder.replaceWith(createImage(image, options));
+    });
   }
 
   function refresh(root) {
@@ -388,6 +526,7 @@
       var state = states.get(wrapper);
       if (!state || !measure(state)) return;
       if (state.active) fitPageFullscreen(state);
+      else if (state.kind === "image" && state.autoInline) fitInlineImage(state);
       else applyScale(state);
     });
   }
@@ -413,6 +552,8 @@
     config: config,
     render: render,
     createDiagram: createDiagram,
+    createImage: createImage,
+    attachImages: attachImages,
     refresh: refresh,
     updateLabels: updateLabels
   });

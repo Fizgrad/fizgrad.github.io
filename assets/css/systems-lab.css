@@ -12,6 +12,7 @@
   margin: 0 auto;
   padding: 7.5rem clamp(1rem, 3vw, 2.5rem) 4rem;
 }
+.systems-lab-page [hidden] { display: none !important; }
 
 .lab-hero {
   margin-bottom: 2rem;
@@ -340,6 +341,11 @@
   align-items: center;
   gap: 1rem;
 }
+.lab-result {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 5rem;
+}
 
 .lab-score {
   display: grid;
@@ -378,6 +384,7 @@
 }
 
 .lab-dimension {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.75rem;
@@ -385,8 +392,8 @@
 }
 
 .lab-dimension-head { display: flex; justify-content: space-between; gap: 0.5rem; }
-.lab-dimension strong { font-size: 0.74rem; }
-.lab-dimension-score { color: var(--accent-2); font: 600 0.78rem var(--font-mono); }
+.lab-dimension strong { min-width: 0; font-size: 0.74rem; }
+.lab-dimension-score { flex-shrink: 0; color: var(--accent-2); font: 600 0.78rem var(--font-mono); }
 .lab-dimension p { margin-top: 0.45rem; color: var(--text-faint); font-size: 0.7rem; }
 
 .lab-finding-list,
@@ -401,8 +408,8 @@
 .lab-finding-critical { border-left-color: #ef4444; }
 .lab-finding-major { border-left-color: #f59e0b; }
 .lab-finding-minor { border-left-color: #60a5fa; }
-.lab-finding-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; }
-.lab-finding h4 { font-size: 0.84rem; }
+.lab-finding-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.8rem; }
+.lab-finding h4 { min-width: 0; font-size: 0.84rem; }
 .lab-finding-meta { color: var(--text-faint); font: 0.68rem var(--font-mono); }
 .lab-finding p { margin-top: 0.35rem; color: var(--text-dim); font-size: 0.78rem; }
 .lab-finding-suggestion { color: #bae6fd !important; }
@@ -415,7 +422,7 @@
   font-size: 0.78rem;
 }
 
-.lab-result-two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.lab-result-two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .lab-usage { margin-top: 1rem; color: var(--text-faint); font: 0.68rem var(--font-mono); text-align: right; }
 .lab-footer { max-width: 1480px; }
 

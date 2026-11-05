@@ -12,6 +12,7 @@ David 的个人主页,托管在 GitHub Pages:https://fizgrad.github.io
 - 中英双语切换,自动记忆语言偏好
 - Systems Lab：系统编程练习、DeepSeek 静态评审与 Linux 本地测试
 - 博客按主题文件夹浏览，主题内支持文章列表、搜索和分页
+- 博客图片可点击页内放大，与 Mermaid 共用缩放、网页全屏与返回控制
 - GRE 单词练习：选择释义、释义拼写、错词复习与主页今日单词
 - 粒子连线背景、卡片悬浮渐变描边、滚动渐入动画
 - 响应式布局,支持 `prefers-reduced-motion`
@@ -38,6 +39,7 @@ tools/translate-blog.mjs  博客翻译、断点续跑与结构校验
 systems-lab.html        系统编程练习与 AI 评审页面
 tools/systems-lab/      题目契约、本地 runner、测试与参考实现
 tools/compiler-lab/     LLVM/Clang/MLIR 教程示例与编译执行检查
+tools/quantum-lab/      量子语言、编译、布局路由与纠错的本地示例
 words.html             单词练习与可搜索词表
 assets/data/gre-words.json  从 GRE_Words.txt 导入的 300 个单词
 assets/js/words-core.js  出题、日期轮换与浏览器进度存储
@@ -79,6 +81,25 @@ node tools/translate-blog.mjs --check
 - 博客分类：在 `assets/js/blog-catalog.js` 中维护主题，在 `blog/posts.json` 中给文章设置 `category`。每篇文章只有一个主分类，未分类文章会自动进入“其他文章”，不会从列表丢失。
 
 分类与导航检查：`node tools/check-blog-catalog.mjs`。本机安装 Chrome 后可加 `--browser`，验证页面导航、双语、搜索、分页和手机布局。
+
+## 页面回归检查
+
+```bash
+node tools/check-blog-catalog.mjs --browser
+node tools/check-chat.mjs --browser
+node tools/check-systems-lab.mjs --browser
+node tools/check-reader.mjs --browser
+node tools/check-words.mjs --browser
+node tools/check-quantum.mjs --browser
+```
+
+浏览器检查需要本机 Chrome。Chat 与 Systems Lab 用本地模拟响应检查请求取消、切题和结果展示，不发送真实 AI 请求。
+
+## 量子计算与编译专题
+
+入口为 [量子计算体系结构](blog/quantum_architecture.md)，按物理器件、控制、运行时、语言、编译器与应用分层；Q#、Guppy、SDK、CUDA-Q、IR、门优化、布局路由、容错与网络分别展开。
+
+文章结构与链接检查：`node tools/check-quantum.mjs`；安装 Chrome 后加 `--browser` 检查真实 Mermaid、公式、专题导航与手机布局。可运行示例及依赖安装见 [quantum-lab](tools/quantum-lab/README.md)，标准库验证命令为 `python3 tools/quantum-lab/check.py`。
 
 ## 单词表
 
