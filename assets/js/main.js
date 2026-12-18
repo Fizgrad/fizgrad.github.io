@@ -125,6 +125,15 @@
       tags: ["Mermaid", "PPT", "Tool"],
       glow: "#f59e0b",
       icon: "M2"
+    },
+    {
+      title: "leetcode_graph_visualizer",
+      desc: "将 LeetCode 测试用例绘制成图结构的可视化工具，方便调试图论题目。",
+      descEn: "A tool that visualizes LeetCode test cases as graph structures, handy for debugging graph problems.",
+      url: "https://fizgrad.github.io/leetcode_graph_visualizer/",
+      tags: ["LeetCode", "Graph", "Web"],
+      glow: "#60a5fa",
+      icon: "LG"
     }
   ];
 
@@ -168,6 +177,16 @@
       tags: ["Homepage"],
       glow: "#2dd4bf",
       icon: "YB",
+      recommend: true
+    },
+    {
+      title: "CanoeChen",
+      desc: "CanoeChen 的个人主页，放着他拍的照片和写过的项目。",
+      descEn: "CanoeChen's personal homepage, featuring his photos and projects.",
+      url: "https://pilotmiku.github.io/",
+      tags: ["Homepage"],
+      glow: "#fb7185",
+      icon: "CC",
       recommend: true
     },
     {
