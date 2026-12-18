@@ -82,26 +82,17 @@
 
   var pagesProjects = [
     {
-      title: "CodeRedundancyDetector",
-      desc: "\u57fa\u4e8e\u4e8c\u8fdb\u5236\u53cd\u6c47\u7f16\u7684\u91cd\u590d\u4ee3\u7801\u7247\u6bb5\u68c0\u6d4b\u5de5\u5177\uff0c\u8bc6\u522b\u514b\u9686\u4ee3\u7801\u5757\u3002",
-      descEn: "Repeat code-fragment detection on binary disassembly, identifying cloned code blocks.",
-      url: "https://fizgrad.github.io/CodeRedundancyDetector/",
-      tags: ["C++", "Binary", "Disasm"],
+      title: "Paratopia",
+      desc: "《伞国》改编自同名小说的单人第一人称 3D 像素探索解谜 RPG，可直接在浏览器游玩。",
+      descEn: "Paratopia, a single-player first-person 3D pixel exploration and puzzle RPG adapted from the novel of the same name, playable in the browser.",
+      url: "https://fizgrad.github.io/Paratopia/",
+      tags: ["Three.js", "3D", "RPG"],
       glow: "#fb7185",
-      icon: "CR"
-    },
-    {
-      title: "NebulaIM-Web",
-      desc: "NebulaIM \u5206\u5e03\u5f0f\u5373\u65f6\u901a\u8baf\u7cfb\u7edf\u7684 React Web \u5ba2\u6237\u7aef\u3002",
-      descEn: "React web client for the NebulaIM distributed instant messaging system.",
-      url: "https://fizgrad.github.io/NebulaIM-Web/",
-      tags: ["React", "TypeScript", "IM"],
-      glow: "#7c8cff",
-      icon: "NW"
+      icon: "PT"
     },
     {
       title: "BlackHoleSimulation",
-      desc: "\u57fa\u4e8e\u539f\u751f WebGL2 \u6e32\u67d3\u7684\u53f2\u74e6\u897f\u9ed1\u6d1e\u6a21\u62df\uff0c\u5149\u7ebf\u5f2f\u66f2\u4e0e\u5438\u79ef\u76d8\u6548\u679c\u3002",
+      desc: "基于原生 WebGL2 渲染的史瓦西黑洞模拟，光线弯曲与吸积盘效果。",
       descEn: "A Schwarzschild black hole simulation rendered in raw WebGL2, with light bending and accretion disk effects.",
       url: "https://fizgrad.github.io/BlackHoleSimulation/",
       tags: ["WebGL2", "Graphics", "Shader"],
@@ -109,98 +100,52 @@
       icon: "BH"
     },
     {
-      title: "leetcode_graph_visualizer",
-      desc: "\u5c06 LeetCode \u6d4b\u8bd5\u7528\u4f8b\u7ed8\u5236\u6210\u56fe\u7ed3\u6784\u7684\u53ef\u89c6\u5316\u5de5\u5177\uff0c\u65b9\u4fbf\u8c03\u8bd5\u56fe\u8bba\u9898\u76ee\u3002",
-      descEn: "A tool that visualizes LeetCode test cases as graph structures, handy for debugging graph problems.",
-      url: "https://fizgrad.github.io/leetcode_graph_visualizer/",
-      tags: ["LeetCode", "Graph", "Web"],
-      glow: "#34d399",
-      icon: "LG"
-    },
-    {
-      title: "Mermaid2PowerPoint",
-      desc: "\u5c06 Mermaid \u6d41\u7a0b\u56fe\u5bfc\u51fa\u4e3a PowerPoint \u6f14\u793a\u6587\u7a3f\u7684\u5de5\u5177\u3002",
-      descEn: "A tool that exports Mermaid diagrams into PowerPoint presentations.",
-      url: "https://fizgrad.github.io/Mermaid2PowerPoint/",
-      tags: ["Mermaid", "PPT", "Tool"],
-      glow: "#f59e0b",
-      icon: "M2"
-    },
-    {
-      title: "comsoftWHU",
-      desc: "\u6b66\u6c49\u5927\u5b66 comsoft \u7814\u7a76\u7ec4\u77e5\u8bc6\u5e93\u7f51\u7ad9\u3002",
-      descEn: "Knowledge-base site for the comsoft research group at Wuhan University.",
-      url: "https://comsoftwhu.github.io/",
-      tags: ["HTML", "Academic", "Contrib"],
-      glow: "#60a5fa",
-      icon: "CS",
-      contrib: true
-    },
-    {
       title: "WebRacingCar",
-      desc: "\u6781\u7b80\u7684\u6d4f\u89c8\u5668 3D \u8d5b\u8f66\u6a21\u62df\u5668\uff0c\u57fa\u4e8e Babylon.js + Rapier3D \u7269\u7406\u5f15\u64ce\u3002",
+      desc: "极简的浏览器 3D 赛车模拟器，基于 Babylon.js + Rapier3D 物理引擎。",
       descEn: "A minimal browser-based 3D racing simulator built with Babylon.js + Rapier3D physics.",
       url: "https://fizgrad.github.io/WebRacingCar/",
       tags: ["Babylon.js", "Rapier3D", "Vite"],
       glow: "#22d3ee",
       icon: "RC"
+    },
+    {
+      title: "RallyTraceLab",
+      desc: "在浏览器运行的乒乓球模拟器：对比套胶、逐拍回放双人回合、从录像重建球路，还能用手机当球拍。",
+      descEn: "A browser-based table tennis simulator: compare rubbers, inspect rallies stroke by stroke, reconstruct ball trajectories from video, and use your phone as a racket.",
+      url: "https://fizgrad.github.io/RallyTraceLab/",
+      tags: ["Physics", "Simulation", "CV"],
+      glow: "#34d399",
+      icon: "RT"
+    },
+    {
+      title: "Mermaid2PowerPoint",
+      desc: "将 Mermaid 图表转换为可编辑 PowerPoint (.pptx) 演示文稿的工具。",
+      descEn: "A tool that converts Mermaid diagrams into editable PowerPoint presentations.",
+      url: "https://fizgrad.github.io/Mermaid2PowerPoint/",
+      tags: ["Mermaid", "PPT", "Tool"],
+      glow: "#f59e0b",
+      icon: "M2"
     }
   ];
 
   var otherRepos = [
     {
-      title: "NebulaIM",
-      desc: "\u9ad8\u6027\u80fd\u5206\u5e03\u5f0f\u5373\u65f6\u901a\u8baf\u7cfb\u7edf\uff0cC++17 \u5b9e\u73b0\u3002",
-      descEn: "High-performance distributed instant messaging system, implemented in C++17.",
-      url: GITHUB + "/NebulaIM",
-      tags: ["C++17", "Distributed", "High-Performance"],
+      title: "SigmaDown",
+      desc: "基于 Tauri 与系统 WebView 的 Markdown 桌面阅读与编辑应用，支持分栏实时预览、代码高亮、数学公式与 Mermaid 图表。",
+      descEn: "A desktop Markdown reader and editor built with Tauri and the system WebView, with split-pane live preview, code highlighting, math formulas, and Mermaid diagrams.",
+      url: GITHUB + "/SigmaDown",
+      tags: ["Tauri", "Markdown", "Desktop"],
       glow: "#7c8cff",
-      icon: "NI"
+      icon: "SD"
     },
     {
-      title: "UnwindTestSuite",
-      desc: "\u8de8\u5171\u4eab\u5bf9\u8c61\u751f\u547d\u5468\u671f\u4e8b\u4ef6\u7684\u6808\u5c55\u5f00(stack unwinding)\u6d4b\u8bd5\u5957\u4ef6\u3002",
-      descEn: "Test suite for stack unwinding across shared-object lifecycle events.",
-      url: GITHUB + "/UnwindTestSuite",
-      tags: ["C++", "Test", "Unwind"],
-      glow: "#22d3ee",
-      icon: "UT"
-    },
-    {
-      title: "gobang-minmax-algorithm",
-      desc: "\u57fa\u4e8e\u6781\u5c0f\u6781\u5927\u7b97\u6cd5(Minimax + Alpha-Beta \u526a\u679d)\u7684\u4e94\u5b50\u68cb AI\u3002",
-      descEn: "A Gomoku (five-in-a-row) AI using Minimax with Alpha-Beta pruning.",
-      url: GITHUB + "/gobang-minmax-algorithm",
-      tags: ["C++", "AI", "Minimax"],
-      glow: "#34d399",
-      icon: "GB"
-    },
-    {
-      title: "nand2TetrisCpp",
-      desc: "Nand2Tetris(\u4ece\u4e0e\u975e\u95e8\u5230\u4fc4\u7f57\u65af\u65b9\u5757)\u786c\u4ef6\u4e0e\u8f6f\u4ef6\u6808\u7684 C++ \u5b9e\u73b0\u3002",
-      descEn: "C++ implementation of the Nand2Tetris (from NAND to Tetris) hardware and software stack.",
-      url: GITHUB + "/nand2TetrisCpp",
-      tags: ["C++", "Nand2Tetris"],
-      glow: "#f59e0b",
-      icon: "N2"
-    },
-    {
-      title: "dex2oat-CFGVisualizer",
-      desc: "dex2oat \u7f16\u8bd1\u8fc7\u7a0b\u63a7\u5236\u6d41\u56fe(CFG)\u53ef\u89c6\u5316\u5de5\u5177\u3002",
-      descEn: "Control-flow graph (CFG) visualizer for the dex2oat compilation process.",
-      url: GITHUB + "/dex2oat-CFGVisualizer",
-      tags: ["Python", "CFG", "ART"],
-      glow: "#f472b6",
-      icon: "DC"
-    },
-    {
-      title: "ControlFlowStatistics",
-      desc: "\u63a7\u5236\u6d41\u56fe(CFG)\u7edf\u8ba1\u5206\u6790\u5de5\u5177\uff0c\u91cf\u5316\u7a0b\u5e8f\u63a7\u5236\u6d41\u7279\u5f81\u3002",
-      descEn: "Control-flow graph (CFG) statistics & analysis tool that quantifies program control-flow features.",
-      url: GITHUB + "/ControlFlowStatistics",
-      tags: ["C++", "CFG", "Analysis"],
+      title: "XiaoXinAir14-2020-ARE-Tools",
+      desc: "联想小新 Air 14 2020 锐龙版的硬件管理工具，支持风扇与散热模式、电池养护等，提供 Linux GTK 与 Windows WPF 版本。",
+      descEn: "Hardware management tool for the Lenovo XiaoXin Air 14 2020 AMD edition, covering fan control, thermal modes and battery care, with Linux GTK and Windows WPF builds.",
+      url: GITHUB + "/XiaoXinAir14-2020-ARE-Tools",
+      tags: ["C#", "Python", "Linux"],
       glow: "#38bdf8",
-      icon: "CF"
+      icon: "XX"
     }
   ];
 
