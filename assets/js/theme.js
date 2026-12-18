@@ -33,7 +33,7 @@
       meta.setAttribute("name", "theme-color");
       (document.head || root).appendChild(meta);
     }
-    meta.setAttribute("content", theme === "light" ? "#f2f5fc" : "#05060e");
+    meta.setAttribute("content", theme === "light" ? "#f2f5fc" : "#03040a");
   }
 
   // Swap CDN stylesheets that only ship a dark variant (GitHub Markdown / highlight.js).

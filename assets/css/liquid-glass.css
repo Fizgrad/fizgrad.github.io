@@ -4,7 +4,7 @@
    ========================================================================== */
 
 :root {
-  --bg: #05060e;
+  --bg: #03040a;
   --surface: rgba(255, 255, 255, 0.07);
   --border: rgba(255, 255, 255, 0.14);
   --border-strong: rgba(255, 255, 255, 0.24);
@@ -31,13 +31,14 @@
 html {
   color-scheme: dark;
   min-height: 100%;
-  /* Rich ambient colour field behind all pages so the glass has something to refract. */
+  /* Deep near-black canvas with restrained ambient glows:
+     keeps white text crisp while still giving the glass something to refract. */
   background:
-    radial-gradient(60vmax 60vmax at 8% -4%, rgba(88, 104, 255, 0.62), transparent 60%),
-    radial-gradient(52vmax 52vmax at 96% 6%, rgba(34, 211, 238, 0.42), transparent 62%),
-    radial-gradient(62vmax 62vmax at 84% 94%, rgba(192, 132, 252, 0.48), transparent 64%),
-    radial-gradient(52vmax 52vmax at 4% 92%, rgba(244, 114, 182, 0.32), transparent 64%),
-    #05060e;
+    radial-gradient(48vmax 44vmax at 10% -8%, rgba(64, 78, 196, 0.22), transparent 58%),
+    radial-gradient(42vmax 38vmax at 94% 4%, rgba(16, 122, 142, 0.15), transparent 60%),
+    radial-gradient(48vmax 44vmax at 88% 96%, rgba(104, 62, 166, 0.16), transparent 62%),
+    radial-gradient(40vmax 36vmax at 2% 94%, rgba(126, 54, 96, 0.09), transparent 62%),
+    #03040a;
   background-attachment: fixed;
 }
 
@@ -57,8 +58,8 @@ html::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(36vmax 36vmax at 28% 24%, rgba(124, 140, 255, 0.26), transparent 64%),
-    radial-gradient(32vmax 32vmax at 74% 64%, rgba(34, 211, 238, 0.16), transparent 66%);
+    radial-gradient(34vmax 34vmax at 28% 24%, rgba(110, 124, 255, 0.09), transparent 64%),
+    radial-gradient(30vmax 30vmax at 74% 64%, rgba(34, 190, 220, 0.06), transparent 66%);
   animation: liquid-drift 28s ease-in-out infinite alternate;
 }
 
@@ -84,7 +85,7 @@ html::before {
    -------------------------------------------------------------------------- */
 .nav {
   padding: 0.95rem clamp(1.1rem, 5vw, 3rem);
-  background: linear-gradient(180deg, rgba(32, 36, 66, 0.58), rgba(12, 14, 30, 0.46));
+  background: linear-gradient(180deg, rgba(13, 16, 30, 0.78), rgba(5, 6, 13, 0.68));
   backdrop-filter: blur(32px) saturate(190%);
   -webkit-backdrop-filter: blur(32px) saturate(190%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -93,7 +94,7 @@ html::before {
 }
 .nav.scrolled {
   border-bottom-color: rgba(255, 255, 255, 0.16);
-  background: linear-gradient(180deg, rgba(26, 30, 58, 0.68), rgba(10, 12, 26, 0.58));
+  background: linear-gradient(180deg, rgba(10, 12, 24, 0.88), rgba(4, 5, 11, 0.82));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 18px 46px -22px rgba(0, 0, 0, 0.78);
 }
 .nav-links { gap: 0.4rem; }
@@ -765,7 +766,7 @@ html::before {
 
 .chat-input-area {
   border-top: 1px solid rgba(255, 255, 255, 0.11);
-  background: linear-gradient(180deg, rgba(18, 21, 42, 0.46), rgba(8, 10, 22, 0.55));
+  background: linear-gradient(180deg, rgba(10, 12, 24, 0.62), rgba(4, 5, 12, 0.72));
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -977,7 +978,7 @@ button { font-family: inherit; }
 
 @media (max-width: 480px) {
   .nav-drawer .nav-links {
-    background: linear-gradient(180deg, rgba(26, 30, 58, 0.82), rgba(10, 12, 26, 0.84));
+    background: linear-gradient(180deg, rgba(10, 12, 24, 0.93), rgba(4, 5, 12, 0.95));
     backdrop-filter: blur(30px) saturate(180%);
     -webkit-backdrop-filter: blur(30px) saturate(180%);
     border-left: 1px solid rgba(255, 255, 255, 0.16);
@@ -997,7 +998,7 @@ button { font-family: inherit; }
   .nav, .card, .daily-word, .reader-workspace, .words-quiz, .words-stats,
   .lab-sidebar, .lab-panel, .chat-settings, .chat-input-area, .post-wrap.markdown-body,
   .blog-article-link, .word-library, .toc-sidebar {
-    background-color: rgba(18, 21, 40, 0.86);
+    background-color: rgba(8, 10, 20, 0.9);
   }
 }
 
