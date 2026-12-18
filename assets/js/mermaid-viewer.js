@@ -15,10 +15,11 @@
 
   function config() {
     var font = global.getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim()
-      || '"Ubuntu", sans-serif';
+      || '"MiSans VF", sans-serif';
+    var light = document.documentElement.getAttribute("data-theme") === "light";
     return {
       startOnLoad: false,
-      theme: "dark",
+      theme: light ? "default" : "dark",
       securityLevel: "strict",
       fontFamily: font,
       themeVariables: { fontFamily: font }
