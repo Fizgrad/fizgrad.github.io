@@ -128,6 +128,13 @@ html[data-theme="light"] .card::before {
 html[data-theme="light"] .card:hover::before { opacity: 1; }
 html[data-theme="light"] .card::after { opacity: 0.1; }
 html[data-theme="light"] .card:hover::after { opacity: 0.16; }
+html[data-theme="light"] .card.card-soon:hover {
+  border-color: var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+html[data-theme="light"] .card.card-soon:hover::before { opacity: 0.75; }
+html[data-theme="light"] .card.card-soon:hover::after { opacity: 0.1; }
 html[data-theme="light"] .card-icon,
 html[data-theme="light"] .reader-card .card-icon {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.5));

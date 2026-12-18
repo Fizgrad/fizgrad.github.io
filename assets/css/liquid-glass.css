@@ -218,6 +218,16 @@ html::before {
 }
 .card:hover::after { opacity: 0.22; }
 
+.card.card-soon { cursor: default; }
+.card.card-soon:hover {
+  border-color: var(--glass-border);
+  background: var(--glass-bg);
+  transform: none;
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.card.card-soon:hover::before { opacity: 0.55; }
+.card.card-soon:hover::after { opacity: 0; }
+
 .card-icon {
   width: 44px;
   height: 44px;

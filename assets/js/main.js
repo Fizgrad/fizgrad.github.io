@@ -36,6 +36,7 @@
       backTop: "回到顶部 ↑",
       skip: "跳到主内容",
       contrib: "贡献",
+      soon: "敬请期待",
       langBtn: "EN",
       langBtnAria: "Switch to English",
       scrollAria: "向下滚动查看项目",
@@ -73,6 +74,7 @@
       backTop: "Back to top \u2191",
       skip: "Skip to main content",
       contrib: "Contrib",
+      soon: "Coming soon",
       langBtn: "\u4e2d",
       langBtnAria: "\u5207\u6362\u5230\u4e2d\u6587",
       scrollAria: "Scroll down to see projects",
@@ -83,9 +85,9 @@
   var pagesProjects = [
     {
       title: "Paratopia",
-      desc: "《伞国》改编自同名小说的单人第一人称 3D 像素探索解谜 RPG，可直接在浏览器游玩。",
-      descEn: "Paratopia, a single-player first-person 3D pixel exploration and puzzle RPG adapted from the novel of the same name, playable in the browser.",
-      url: "https://fizgrad.github.io/Paratopia/",
+      desc: "《伞国》改编自同名小说的单人第一人称 3D 像素探索解谜 RPG。",
+      descEn: "Paratopia, a single-player first-person 3D pixel exploration and puzzle RPG adapted from the novel of the same name.",
+      soon: true,
       tags: ["Three.js", "3D", "RPG"],
       glow: "#fb7185",
       icon: "PT"
@@ -296,12 +298,12 @@
   }
 
   function buildCard(item) {
-    var card = el("article", { class: "card" });
+    var card = el("article", { class: item.soon ? "card card-soon" : "card" });
     card.style.setProperty("--card-glow", item.glow);
 
     var top = el("div", { class: "card-top" }, [
       el("div", { class: "card-icon" }, item.icon),
-      arrow()
+      item.soon ? el("span", { class: "badge soon" }, t("soon")) : arrow()
     ]);
 
     var title = el("h3", { class: "card-title" }, item.title);
@@ -316,19 +318,19 @@
 
     var tags = el("div", { class: "card-tags" }, (item.tags || []).map(tagChip));
 
-    var link = el("a", {
-      class: "card-link",
-      href: item.url,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      "aria-label": item.title + (lang === "en" ? " (opens in a new tab)" : "（在新标签页打开）")
-    });
-
     card.appendChild(top);
     card.appendChild(header);
     card.appendChild(desc);
     card.appendChild(tags);
-    card.appendChild(link);
+    if (!item.soon) {
+      card.appendChild(el("a", {
+        class: "card-link",
+        href: item.url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        "aria-label": item.title + (lang === "en" ? " (opens in a new tab)" : "（在新标签页打开）")
+      }));
+    }
     return card;
   }
 

@@ -403,6 +403,11 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(1.2rem, 5vw, 2.5
   background: linear-gradient(120deg, #f472b6, #f59e0b);
   box-shadow: 0 0 12px -2px #f472b6;
 }
+.badge.soon {
+  color: var(--text-dim);
+  background: rgba(124, 140, 255, 0.16);
+  border: 1px solid var(--border);
+}
 .card-desc {
   color: var(--text-dim);
   font-size: 0.9rem;
