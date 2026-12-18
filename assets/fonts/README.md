@@ -1,4 +1,17 @@
-# Ubuntu fonts
+# Self-hosted fonts
+
+## MiSans VF (primary UI & body font)
+
+MiSans is Xiaomi's open variable sans-serif, chosen as a PingFang-like UI typeface.
+The files in `misans/files/` are the official split WOFF2 slices (Version 4.003,
+weight axis 150–700), declared in `assets/fonts/misans/misans.css` with
+`unicode-range` so browsers only fetch the slices a page needs.
+
+Source: https://hyperos.mi.com/font/en/download/ (packaged via npm `@luzixu/mi-sans` 0.1.2)
+
+License: MiSans Font Licence — see `misans/LICENSE.pdf` / `misans/LICENSE.txt`.
+
+## Ubuntu fonts
 
 Self-hosted, unmodified WOFF2 files from Canonical's Ubuntu assets service.
 The Latin builds cover the site's English text; characters not present in these
