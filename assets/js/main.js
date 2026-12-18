@@ -218,6 +218,36 @@
       glow: "#34d399",
       icon: "AR",
       recommend: true
+    },
+    {
+      title: "十三步入冥",
+      desc: "改编自 Su-Yee Lin 短篇小说的中文叙事探索游戏：走下石阶，去冥界寻找妻子。",
+      descEn: "A narrative exploration game adapted from Su-Yee Lin's short story Thirteen Steps in the Underworld.",
+      url: "https://truelysia0.github.io/thirteen-steps/",
+      tags: ["Game", "Narrative"],
+      glow: "#c084fc",
+      icon: "13",
+      recommend: true
+    },
+    {
+      title: "樱顶漫游",
+      desc: "从樱花大道拾级而上，在三维实景重建中漫游武汉大学樱顶、老斋舍与老图书馆。",
+      descEn: "An interactive 3D walk through Wuhan University's Yingding, Old Dormitories and Old Library.",
+      url: "https://truelysia0.github.io/yingding/",
+      tags: ["3D", "WHU"],
+      glow: "#f59e0b",
+      icon: "YD",
+      recommend: true
+    },
+    {
+      title: "无穷回廊",
+      desc: "一款第一人称心理悬疑游戏。",
+      descEn: "A first-person psychological suspense game.",
+      url: "https://walkingunderiver.github.io/endless-corridor/",
+      tags: ["Game", "Suspense"],
+      glow: "#60a5fa",
+      icon: "EC",
+      recommend: true
     }
   ];
 
