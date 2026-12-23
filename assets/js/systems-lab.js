@@ -264,7 +264,7 @@
     });
     var toggle = document.getElementById("lang-toggle");
     toggle.textContent = state.lang === "zh" ? "EN" : "中";
-    toggle.setAttribute("aria-label", state.lang === "zh" ? "Switch to English" : "切换到中文");
+    toggle.setAttribute("aria-label", state.lang === "zh" ? "EN · Switch to English" : "切换到中文");
   }
 
   async function fetchJson(url) {

@@ -33,16 +33,16 @@
   <link rel="stylesheet" href="assets/css/theme-light.css" />
   <script src="assets/js/theme.js"></script>
 </head>
-<body>
+<body class="chat-body">
   <div class="grid-overlay" aria-hidden="true"></div>
 
   <header class="nav scrolled">
-    <a href="./" class="nav-logo">&lt;fizgrad/&gt;</a>
+    <a href="./" class="nav-logo" aria-label="Fizgrad"><span>&lt;</span>fizgrad<span>/&gt;</span></a>
     <nav class="nav-links">
       <a href="./" data-i18n-aria="homeAria" aria-label="返回主页"><span class="nav-back-full" data-i18n="home">← 主页</span><span class="nav-back-short" aria-hidden="true">←</span></a>
-      <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch to English">EN</button>
+      <button id="lang-toggle" class="lang-btn" type="button" aria-label="EN · Switch to English">EN</button>
       <button id="theme-toggle" class="lang-btn theme-btn" type="button" aria-label="切换到浅色模式" title="切换到浅色模式"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.6v2.3M12 19.1v2.3M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.6 12h2.3M19.1 12h2.3M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.4 14.8A8.6 8.6 0 0 1 9.2 3.6a8.6 8.6 0 1 0 11.2 11.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
-      <button id="chat-settings-toggle" class="lang-btn" type="button" data-i18n="settings" data-i18n-aria="settingsToggleAria" aria-label="打开或关闭设置">设置</button>
+      <button id="chat-settings-toggle" class="lang-btn" type="button" aria-controls="chat-settings" aria-expanded="false" data-i18n="settings" data-i18n-aria="settingsToggleAria" aria-label="打开或关闭设置">设置</button>
     </nav>
   </header>
 
@@ -186,12 +186,13 @@
     <div class="chat-main">
       <div class="chat-messages" id="chat-messages">
         <div class="chat-empty">
+          <h1 data-i18n="chatHeading">AI 对话</h1>
           <p data-i18n="emptyMsg">配置好 API 后开始对话吧。</p>
           <p class="chat-empty-sub" data-i18n="emptySub">支持 Markdown 渲染、代码高亮、流式输出。</p>
         </div>
       </div>
       <div class="chat-input-area">
-        <textarea id="chat-input" class="chat-input" data-i18n-ph="inputPlaceholder" placeholder="输入消息... (Enter 发送, Shift+Enter 换行)" rows="1" spellcheck="false"></textarea>
+        <textarea id="chat-input" class="chat-input" data-i18n-aria="messageLabel" aria-label="消息" data-i18n-ph="inputPlaceholder" placeholder="输入消息... (Enter 发送, Shift+Enter 换行)" rows="1" spellcheck="false"></textarea>
         <button id="chat-send" class="chat-send-btn" type="button" data-i18n="send">发送</button>
       </div>
     </div>
@@ -288,12 +289,16 @@
         en: { title: "AI Chat - Fizgrad", settings: "Settings", apiConfig: "API Config", labelBaseurl: "Base URL", labelApikey: "API Key", completionMode: "Completion Mode", modeChat: "Chat", modePrefix: "Prefix Completion (Beta)", modeFim: "FIM Completion (Beta)", modeChatHint: "Uses the standard /chat/completions endpoint.", modePrefixHint: "Uses Beta /chat/completions; the final message is sent as the Assistant Prefix.", modeFimHint: "Uses Beta /completions without chat history, System Prompt, or thinking parameters.", modelId: "Model ID", systemPrompt: "System Prompt", assistantPrefix: "Assistant Prefix", assistantPrefixPh: "Example: ```python", prefixHint: "The model continues after this prefix; the Beta endpoint is selected automatically.", fimSuffix: "FIM Suffix (optional)", fimSuffixPh: "Code or text that follows the missing content", fimHint: "The chat input is the Prompt; FIM always uses deepseek-v4-pro and the Beta endpoint.", labelStop: "Stop", stopPh: "Comma-separated, optional", maxTokens: "Max Tokens", maxTokensHint: "DeepSeek V4 supports up to 384K output tokens; live formatting refreshes less often for long output.", fimMaxTokensHint: "The official FIM output maximum is 4096 tokens.", labelTemp: "Temperature", labelTopp: "Top P", clearChat: "Clear Chat", cfgHint: "Changes except the API Key are saved to localStorage; the Key stays in this page's memory only.", emptyMsg: "Configure your API and start chatting.", emptySub: "Supports Markdown rendering, code highlighting, streaming.", inputPlaceholder: "Type a message... (Enter to send, Shift+Enter for newline)", prefixInputPlaceholder: "Enter a request; the model continues from Assistant Prefix... (Enter to send)", fimInputPlaceholder: "Enter the beginning Prompt to fill... (Enter to send)", send: "Send", cleared: "Chat cleared.", thinkingText: "Thinking...", thinking: "Thinking Mode", thinkingOn: "On (default)", thinkingOff: "Off", reasoningEffort: "Reasoning Effort", reasoningHigh: "high (default)", responseFormat: "Response Format", respText: "Text", respJson: "JSON", streamLabel: "Stream", streamUsage: "Show Token Usage", latestUsage: "Token Usage", usageInput: "Latest Input", usageOutput: "Latest Output", usageTotal: "Latest Total", usageCacheHit: "Cache Hit", usageCacheMiss: "Cache Miss", usageReasoning: "Reasoning Tokens", usageCumulative: "Session Total", userId: "User ID (optional)", userIdPh: "user_10001 (alphanumeric, -, _ only)", emptyReply: "Empty reply", reqFailed: "Request failed: ", needApiKey: "Please enter your API Key.", prefixRequired: "Prefix Completion requires an Assistant Prefix.", sendBtn: "Send", genBtn: "Generating", you: "You", modelCustom: "Custom...", customModelPh: "Enter custom Model ID", jsonHint: "JSON mode requires the word “json” in the prompt; a target JSON example is recommended. Empty results can be retried.", jsonPromptRequired: "JSON mode requires the word “json” in the System Prompt or current message.", jsonEmpty: "DeepSeek returned empty JSON content.", retry: "Retry", reasoning: "Reasoning", finishLength: "Response truncated due to max token limit", finishFilter: "Response filtered due to content safety", finishResource: "Insufficient inference resources; the response may be incomplete. Please retry", finishToolCalls: "The model requested a tool call, but this page has no tool executor configured", streamInterrupted: "The stream ended without [DONE]; the response may be incomplete", thinkingIgnoresHint: "⚠ Ignored in thinking mode", nonThinkingIgnoresHint: "⚠ Ignored without thinking mode" },
       };
       Object.assign(I18N.zh, {
+        chatHeading: "AI 对话", messageLabel: "消息",
+        compactChat: "输入消息…", compactPrefix: "输入续写请求…", compactFim: "输入待补全的开头…",
         lang: "zh-CN", home: "← 主页", homeAria: "返回主页", backHome: "← 返回主页", settingsToggleAria: "打开或关闭设置",
         mathMissing: "[公式数据缺失]", copy: "复制", copied: "已复制", copyFailed: "复制失败", zoomIn: "放大图表", zoomOut: "缩小图表",
         fullscreen: "网页全屏查看图表", exitFullscreen: "返回正文", diagramControls: "图表控制", expandCode: "展开（共 {lines} 行）", collapseCode: "收起",
         maxTokensInvalid: "请输入 1 到 384000 之间的整数。", fimMaxTokensInvalid: "FIM 模式请输入 1 到 4096 之间的整数。"
       });
       Object.assign(I18N.en, {
+        chatHeading: "AI Chat", messageLabel: "Message",
+        compactChat: "Type a message…", compactPrefix: "Enter a request…", compactFim: "Start the text…",
         lang: "en", home: "← Home", homeAria: "Back to home", backHome: "← Back to home", settingsToggleAria: "Toggle settings",
         mathMissing: "[Missing formula data]", copy: "Copy", copied: "Copied!", copyFailed: "Failed", zoomIn: "Zoom in", zoomOut: "Zoom out",
         fullscreen: "Expand diagram to fill page", exitFullscreen: "Back to document", diagramControls: "Diagram controls",
@@ -352,7 +357,7 @@
         var btn = document.getElementById("lang-toggle");
         if (btn) {
           btn.textContent = lang === "zh" ? "EN" : "中";
-          btn.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切换到中文");
+          btn.setAttribute("aria-label", lang === "zh" ? "EN · Switch to English" : "切换到中文");
         }
         updateDynamicLabels();
       }
@@ -614,6 +619,18 @@
         reasoningField.classList.toggle("chat-field-disabled", !thinking);
       }
 
+      var compactInput = window.matchMedia("(max-width: 960px)");
+      function updateInputPlaceholder() {
+        var mode = modeSel.value;
+        var key = compactInput.matches
+          ? (mode === "fim" ? "compactFim" : mode === "prefix" ? "compactPrefix" : "compactChat")
+          : (mode === "fim" ? "fimInputPlaceholder" : mode === "prefix" ? "prefixInputPlaceholder" : "inputPlaceholder");
+        var input = document.getElementById("chat-input");
+        input.setAttribute("data-i18n-ph", key);
+        input.placeholder = t(key);
+      }
+      if (compactInput.addEventListener) compactInput.addEventListener("change", updateInputPlaceholder);
+
       function updateModeUI() {
         var isPrefix = modeSel.value === "prefix";
         var isFim = modeSel.value === "fim";
@@ -623,10 +640,8 @@
         fimHint.hidden = !isFim;
 
         var modeHintKey = isFim ? "modeFimHint" : (isPrefix ? "modePrefixHint" : "modeChatHint");
-        var inputPlaceholderKey = isFim ? "fimInputPlaceholder" : (isPrefix ? "prefixInputPlaceholder" : "inputPlaceholder");
         setTranslatedText(modeHint, modeHintKey);
-        document.getElementById("chat-input").setAttribute("data-i18n-ph", inputPlaceholderKey);
-        document.getElementById("chat-input").placeholder = t(inputPlaceholderKey);
+        updateInputPlaceholder();
 
         if (isFim) {
           maxTokensInput.max = String(MAX_FIM_OUTPUT_TOKENS);
@@ -677,8 +692,27 @@
       });
 
       var settingsPanel = document.getElementById("chat-settings");
-      document.getElementById("chat-settings-toggle").addEventListener("click", function () {
-        settingsPanel.classList.toggle("open");
+      var settingsToggle = document.getElementById("chat-settings-toggle");
+      var mobileSettings = window.matchMedia("(max-width: 768px)");
+      function setSettingsOpen(open) {
+        settingsPanel.classList.toggle("open", open);
+        settingsToggle.setAttribute("aria-expanded", String(open));
+        document.querySelector(".chat-main").inert = open && mobileSettings.matches;
+      }
+      if (mobileSettings.addEventListener) mobileSettings.addEventListener("change", function () {
+        setSettingsOpen(false);
+      });
+      document.getElementById("main").addEventListener("click", function (event) {
+        if (event.target === this && settingsPanel.classList.contains("open")) setSettingsOpen(false);
+      });
+      settingsToggle.addEventListener("click", function () {
+        setSettingsOpen(!settingsPanel.classList.contains("open"));
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && settingsToggle.offsetWidth && settingsPanel.classList.contains("open")) {
+          setSettingsOpen(false);
+          settingsToggle.focus();
+        }
       });
 
       var messages = [];
@@ -1016,7 +1050,7 @@
       function doSend() {
         if (isStreaming) return;
         if (!autoSave()) {
-          settingsPanel.classList.add("open");
+          setSettingsOpen(true);
           maxTokensInput.focus();
           return;
         }
@@ -1031,17 +1065,17 @@
         var text = isFim ? rawText : rawText.trim();
         if (!text.trim()) return;
         if (!cfg.apikey) {
-          settingsPanel.classList.add("open");
+          setSettingsOpen(true);
           alert(t("needApiKey"));
           return;
         }
         if (isPrefix && !assistantPrefix.length) {
-          settingsPanel.classList.add("open");
+          setSettingsOpen(true);
           alert(t("prefixRequired"));
           return;
         }
         if (!isFim && requestRespformat === "json_object" && !/\bjson\b/i.test(cfg.system + "\n" + text + "\n" + assistantPrefix)) {
-          settingsPanel.classList.add("open");
+          setSettingsOpen(true);
           alert(t("jsonPromptRequired"));
           return;
         }

@@ -171,7 +171,7 @@
     document.querySelectorAll("[data-word-aria]").forEach(function (node) { node.setAttribute("aria-label", t(node.dataset.wordAria)); });
     document.querySelectorAll("[data-word-placeholder]").forEach(function (node) { node.placeholder = t(node.dataset.wordPlaceholder); });
     $("lang-toggle").textContent = lang === "zh" ? "EN" : "中";
-    $("lang-toggle").setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切换到中文");
+    $("lang-toggle").setAttribute("aria-label", lang === "zh" ? "EN · Switch to English" : "切换到中文");
     $("words-source").textContent = words.length ? t("source", { count: words.length }) : "GRE";
     $("words-loading-text").textContent = t(failed ? "loadError" : "loading");
     updateStats(); renderQuestion(false); renderSummary();

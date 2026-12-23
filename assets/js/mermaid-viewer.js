@@ -404,6 +404,7 @@
     wrapper.className = "mermaid-wrapper" + (kind === "image" ? " image-wrapper" : "");
     var scroll = document.createElement(tagName);
     scroll.className = "mermaid-scroll";
+    if (kind === "mermaid") scroll.tabIndex = 0;
     scroll.appendChild(diagram);
 
     var controls = document.createElement(tagName);

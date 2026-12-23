@@ -85,7 +85,7 @@ console.log('PASS 16 quantum articles: metadata, headings, code fences, local li
 if (!process.argv.includes('--browser')) process.exit(0);
 
 const output = mkdtempSync('/tmp/quantum-blog-check-');
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.py': 'text/plain', '.cpp': 'text/plain', '.qs': 'text/plain', '.qasm': 'text/plain', '.txt': 'text/plain' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/plain', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.py': 'text/plain', '.cpp': 'text/plain', '.qs': 'text/plain', '.qasm': 'text/plain', '.txt': 'text/plain' };
 const server = createServer((request, response) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname); }

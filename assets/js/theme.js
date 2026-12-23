@@ -33,7 +33,7 @@
       meta.setAttribute("name", "theme-color");
       (document.head || root).appendChild(meta);
     }
-    meta.setAttribute("content", theme === "light" ? "#f2f5fc" : "#03040a");
+    meta.setAttribute("content", theme === "light" ? "#edf4ff" : "#060915");
   }
 
   // Swap CDN stylesheets that only ship a dark variant (GitHub Markdown / highlight.js).
@@ -97,6 +97,19 @@
     apply(current() === "light" ? "dark" : "light", true);
   }
 
+  function toggleFromButton(event) {
+    if (!document.startViewTransition || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      toggle();
+      return;
+    }
+    var rect = event.currentTarget.getBoundingClientRect();
+    root.style.setProperty("--theme-x", (rect.left + rect.width / 2) + "px");
+    root.style.setProperty("--theme-y", (rect.top + rect.height / 2) + "px");
+    var transition = document.startViewTransition(toggle);
+    // Another click can skip this animation. Its theme update still runs.
+    transition.ready.catch(function () {});
+  }
+
   // Apply before first paint to avoid a flash of the wrong theme.
   var initialStored = storedTheme();
   var initial = initialStored || systemTheme();
@@ -111,7 +124,7 @@
     for (var i = 0; i < buttons.length; i++) {
       if (buttons[i].getAttribute("data-theme-bound") === "1") continue;
       buttons[i].setAttribute("data-theme-bound", "1");
-      buttons[i].addEventListener("click", toggle);
+      buttons[i].addEventListener("click", toggleFromButton);
     }
   }
 

@@ -43,7 +43,7 @@ if (!process.argv.includes('--browser')) process.exit(0);
 const output = mkdtempSync('/tmp/blog-catalog-check-');
 let fixture = null;
 let failPosts = false;
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/plain', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = createServer((request, response) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname); }
@@ -131,6 +131,36 @@ try {
   await cdp('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*', '*cdn.jsdelivr.net*', '*cdnjs.cloudflare.com*'] }, session);
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'zh');" }, session);
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1000, deviceScaleFactor: 1, mobile: false }, session);
+
+  // The blog folders load above the tools. Their arrival must preserve a direct link.
+  await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, session);
+  await navigate('/#tools', `document.querySelectorAll('.blog-folder').length === ${groups.length}`);
+  const toolsAligned = `document.querySelector('#nav-menu a[aria-current]')?.hash === '#tools' &&
+    Math.abs(document.getElementById('tools').getBoundingClientRect().top -
+      parseFloat(getComputedStyle(document.getElementById('tools')).scrollMarginTop)) < 2`;
+  await waitFor(toolsAligned);
+  await evaluate(`document.getElementById('lang-toggle').click()`);
+  await waitFor(toolsAligned);
+  await evaluate(`document.getElementById('lang-toggle').click()`);
+  const initialTheme = await evaluate('FizTheme.current()');
+  await evaluate(`document.getElementById('theme-toggle').click()`);
+  assert.notEqual(await evaluate('FizTheme.current()'), initialTheme);
+  await evaluate(`document.getElementById('theme-toggle').click()`);
+  await evaluate(`document.querySelector('[data-view="list"]').click()`);
+  await navigate('/index.html#projects', `location.pathname === '/index.html' && document.querySelector('#pages-grid.is-list')`);
+  assert.equal(await evaluate(`document.querySelector('[data-view="list"]').getAttribute('aria-pressed')`), 'true');
+  await evaluate(`document.querySelector('[data-view="grid"]').click()`);
+  assert.equal(await evaluate(`document.querySelector('#pages-grid').classList.contains('is-list')`), false);
+  assert.equal(await evaluate(`document.querySelectorAll('.card-soon a').length`), 0);
+  await evaluate(`(async () => {
+    await document.querySelector('.planet').decode();
+    const cover = new Image();
+    cover.src = 'assets/img/project-covers.webp';
+    await cover.decode();
+  })()`);
+  await checkWidth();
+  await cdp('Emulation.setEmulatedMedia', { features: [] }, session);
+  console.log('PASS: artwork, project layouts, theme, and tool links after loading and translation');
 
   await navigate('/#blog', `document.querySelectorAll('.blog-folder').length === ${groups.length}`);
   assert.equal(await evaluate(`Array.from(document.querySelectorAll('.blog-folder-count')).reduce((n, e) => n + parseInt(e.textContent), 0)`), posts.length);
@@ -249,10 +279,12 @@ try {
     assert.equal(await evaluate(`document.getElementById('nav-hamburger').getAttribute('aria-expanded')`), 'false');
     await evaluate(`document.getElementById('nav-hamburger').click(); document.querySelector('#nav-menu a').focus()`);
     assert.equal(await evaluate(`document.body.style.overflow`), 'hidden');
+    assert.equal(await evaluate(`document.querySelector('main').inert`), true);
     await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, session);
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, session);
     await waitFor(`!document.getElementById('nav-menu').classList.contains('open')`);
     assert.equal(await evaluate(`document.body.style.overflow`), '');
+    assert.equal(await evaluate(`document.querySelector('main').inert`), false);
     assert.equal(await evaluate(`document.activeElement === document.getElementById('nav-hamburger')`), true, 'Escape did not restore menu focus');
 
     // Existing inline locks survive opening/closing; outside changes are not overwritten.

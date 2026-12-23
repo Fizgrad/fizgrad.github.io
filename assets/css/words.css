@@ -1,23 +1,4 @@
-/* Shared daily-word widget and vocabulary practice. */
-.daily-word {
-  max-width: 510px;
-  min-height: 116px;
-  margin: 1.75rem auto 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: rgba(13, 15, 24, 0.8);
-  text-align: left;
-}
-.daily-word-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.4rem; }
-.daily-word h2 { color: var(--text-dim); font-size: 0.7rem; font-weight: 400; letter-spacing: 0.05em; }
-.daily-word a { color: var(--accent-2); font-size: 0.75rem; white-space: nowrap; }
-.daily-word a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.daily-word-term { font-family: var(--font-sans); font-size: 1.35rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
-.daily-word-meaning { margin-top: 0.3rem; color: var(--text-dim); font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
-.daily-word-retry { margin-top: 0.5rem; border: 0; color: var(--accent-2); background: none; font-size: 0.75rem; cursor: pointer; }
-.daily-word[hidden], .daily-word [hidden] { display: none; }
-
+/* Vocabulary practice. */
 .words-page { padding-top: 7rem; padding-bottom: 2rem; max-width: 960px; min-height: calc(100vh - 150px); }
 .words-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
 .words-eyebrow { color: var(--accent-2); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; }
@@ -35,7 +16,7 @@
 .words-modes button { padding: 0.5rem 0.85rem; color: var(--text-dim); font-size: 0.82rem; border: 1px solid transparent; border-radius: 6px; background: transparent; cursor: pointer; }
 .words-modes button[aria-pressed="true"] { background: rgba(34, 211, 238, 0.08); border-color: rgba(34, 211, 238, 0.2); color: var(--accent-2); }
 .words-scope { display: flex; align-items: center; gap: 1rem; }
-.words-scope select { max-width: 100%; min-height: 38px; color: var(--text); background: #13141d; border: 1px solid var(--border-strong); border-radius: 7px; padding: 0.4rem 1.6rem 0.4rem 0.7rem; font-size: 0.8rem; color-scheme: dark; }
+.words-scope select { max-width: 100%; min-height: 38px; color: var(--text); background: #13141d; border: 1px solid var(--border-strong); border-radius: 7px; padding: 0.4rem 1.6rem 0.4rem 0.7rem; font-size: 0.8rem; color-scheme: inherit; }
 .words-text-button { border: 0; padding: 0.4rem 0; background: none; color: var(--text-dim); font-size: 0.8rem; cursor: pointer; }
 .words-text-button:hover:not(:disabled) { color: var(--accent-2); }
 .words-text-button:disabled { opacity: 0.4; cursor: default; }
@@ -100,8 +81,8 @@
 .words-library-list button { flex-shrink: 0; }
 .words-search-empty { color: var(--text-dim); padding: 1rem 0; font-size: 0.85rem; }
 .words-message { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 2rem 0; color: var(--text-dim); }
-.words-page [hidden], .daily-word [hidden] { display: none !important; }
-.words-page button:focus-visible, .words-page select:focus-visible, .word-library summary:focus-visible, .daily-word a:focus-visible, .daily-word button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; }
+.words-page [hidden] { display: none !important; }
+.words-page button:focus-visible, .words-page select:focus-visible, .word-library summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; }
 .words-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip: rect(0, 0, 0, 0); white-space: nowrap; overflow: hidden; border: 0; }
 
 @media (max-width: 640px) {
@@ -118,6 +99,4 @@
   .words-question { margin-top: 2rem; }
   .words-part { margin-bottom: 1.5rem; }
   .words-spell-form { flex-direction: column; }
-  .daily-word { padding: 0.85rem 1rem; }
-  .daily-word-term { font-size: 1.2rem; }
 }

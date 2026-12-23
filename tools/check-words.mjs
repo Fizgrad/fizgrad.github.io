@@ -65,7 +65,7 @@ if (!process.argv.includes('--browser')) process.exit(0);
 
 const output = mkdtempSync('/tmp/words-check-');
 let failWords = false;
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/plain', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = createServer((request,response) => {
   try {
     let pathname = decodeURIComponent(new URL(request.url,'http://localhost').pathname);

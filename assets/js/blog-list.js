@@ -103,10 +103,10 @@
     document.getElementById("blog-category-title").textContent = title;
     document.getElementById("blog-current-category").textContent = title;
     document.getElementById("blog-category-description").textContent = catalog.localized(category, "description", lang);
-    document.getElementById("blog-heading-icon").style.color = category.color;
+    document.getElementById("blog-heading-icon").style.setProperty("--topic-color", category.color);
     var toggle = document.getElementById("lang-toggle");
     toggle.textContent = lang === "en" ? "中" : "EN";
-    toggle.setAttribute("aria-label", lang === "en" ? "切换到中文" : "Switch to English");
+    toggle.setAttribute("aria-label", lang === "en" ? "切换到中文" : "EN · Switch to English");
 
     select.replaceChildren();
     var options = [catalog.category("all")].concat(catalog.categories);
