@@ -294,9 +294,9 @@
 .view-toggle button:hover { color: var(--text); }
 .view-toggle button[aria-pressed="true"] { color: var(--text); background: var(--control-active); box-shadow: var(--glass-highlight); border-color: var(--border); }
 
-/* Glass panels. The title link covers the whole card, including its artwork. */
+/* The primary link covers the whole card, including its artwork. */
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.35rem; }
-#repos-grid, #rec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#rec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #blog-grid, #tools-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .card {
   --card-padding: 1.35rem;
@@ -346,7 +346,7 @@
 }
 .card-icon .icon { width: 23px; height: 23px; }
 
-/* Project covers are one 2×3 sprite. Overscan by a few pixels to prevent seams. */
+/* Individual covers and tiles from the 2×3 sprite share a frame. */
 .project-cover {
   position: relative;
   aspect-ratio: 2.25;
@@ -355,7 +355,16 @@
   overflow: hidden;
   background: var(--surface);
 }
-.project-cover::before {
+.project-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 26%;
+  transition: transform 0.5s ease;
+}
+.project-cover:empty::before {
   content: "";
   position: absolute;
   inset: -2px;
@@ -396,6 +405,59 @@
   border-color: var(--glass-border);
   color: var(--text);
   box-shadow: var(--glass-highlight);
+}
+
+/* A playable project with a separate link to its source. */
+.card-featured { grid-column: 1 / -1; }
+.card-featured .card-desc { text-wrap: balance; }
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  align-self: start;
+}
+.project-actions a {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  min-height: 42px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--control-bg);
+  box-shadow: var(--glass-highlight);
+  font-size: 0.86rem;
+  font-weight: 550;
+}
+.project-action-icon { display: flex; }
+.project-action-icon .icon { width: 16px; height: 16px; }
+.project-actions .project-play { color: var(--primary-text); background: var(--primary-bg); }
+.project-play .icon { fill: currentColor; }
+/* Keep the source link above the play link's full-card hit area. */
+.project-source { position: relative; z-index: 3; }
+.project-source:hover { color: var(--accent-2); border-color: var(--glass-border-strong); }
+.project-actions a:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+.is-list .project-actions { grid-column: 2; margin-top: 0.65rem; }
+@media (min-width: 701px) {
+  #pages-grid:not(.is-list) .card-featured {
+    display: grid;
+    grid-template-columns: 43% minmax(0, 1fr);
+    grid-template-rows: minmax(0.75rem, 1fr) repeat(3, auto) minmax(0.75rem, 1fr);
+    column-gap: clamp(1.3rem, 3vw, 2.8rem);
+    padding: 0.5rem clamp(1.3rem, 3vw, 2.8rem) 0.5rem 0.5rem;
+  }
+  #pages-grid:not(.is-list) .card-featured .project-cover {
+    grid-row: 1 / -1;
+    margin: 0;
+    aspect-ratio: auto;
+    min-height: clamp(195px, 17vw, 236px);
+  }
+  #pages-grid:not(.is-list) .card-featured .card-title { grid-row: 2; font-size: clamp(1.25rem, 2vw, 1.65rem); }
+  #pages-grid:not(.is-list) .card-featured .card-desc { grid-row: 3; }
+  #pages-grid:not(.is-list) .project-actions { grid-row: 4; }
+  .is-list .card-featured { grid-template-columns: 24% minmax(0, 1fr); }
 }
 
 .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -442,7 +504,8 @@
   @keyframes arrive { from { transform: translateY(10px); opacity: 0.35; } }
   @media (hover: hover) and (pointer: fine) {
     .card:not(.card-soon):hover { transform: translateY(-4px); }
-    .card:not(.card-soon):hover .project-cover::before { transform: scale(1.045); }
+    .card:not(.card-soon):hover .project-cover::before,
+    .card:hover .project-cover img { transform: scale(1.045); }
     .card:hover .card-arrow { transform: translate(2px, -2px); }
     .card:not(.card-soon)::before, .daily-word::before {
       content: "";
@@ -500,6 +563,7 @@
   .daily-word { width: min(290px, 92%); margin-bottom: 0; padding: 0.8rem 1.1rem 0.9rem; }
   .daily-word-term { font-size: 1.32rem; margin-top: 0.15rem; }
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #repos-grid .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .card-title { font-size: 1.04rem; }
   .section + .section { margin-top: 2rem; }
   #rec-grid .card { padding: 1rem; column-gap: 0.8rem; }
@@ -613,6 +677,9 @@
   .is-list .card-desc, .is-list .card-tags { grid-column: 1 / -1; margin: 0; }
   #pages-grid.is-list .card-arrow, .is-list .badge { grid-column: 2; grid-row: 1; }
   .is-list .card-tags { padding-top: 0.4rem; }
+  .is-list .project-actions { grid-column: 1 / -1; }
+  .project-actions { align-self: stretch; gap: 0.5rem; }
+  .project-actions a { padding-inline: 0.6rem; font-size: 0.82rem; flex: 1 1 auto; }
   .home .footer { margin-top: 2rem; padding-block: 1.65rem; font-size: 0.76rem; }
 }
 @media (max-width: 620px) {

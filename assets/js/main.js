@@ -2,6 +2,7 @@
   "use strict";
 
   var GITHUB = "https://github.com/Fizgrad";
+  var CHOPPER_REPO = GITHUB + "/TheChopper";
 
   var I18N = {
     zh: {
@@ -12,6 +13,8 @@
       projectsView: "项目视图",
       gridView: "网格视图",
       listView: "列表视图",
+      play: "在线游玩",
+      source: "GitHub 源码",
       navRepos: "仓库",
       navRec: "推荐",
       greet: "Hello, world. 我是",
@@ -47,6 +50,8 @@
       projectsView: "Project layout",
       gridView: "Grid view",
       listView: "List view",
+      play: "Play now",
+      source: "GitHub source",
       navRepos: "Repos",
       navRec: "Links",
       greet: "Hello, world. I'm",
@@ -76,8 +81,19 @@
     }
   };
 
-  // Cover positions in the two-column project-covers.webp sprite.
+  // Use coverImage for an individual cover or cover for a position in the sprite.
   var pagesProjects = [
+    {
+      title: "TheChopper · 削球手",
+      titleEn: "TheChopper",
+      desc: "一款 Q 版乒乓球游戏。用削球的旋转变化逼出高球，再用正手反攻。支持单人生涯和双人局域网对战。",
+      descEn: "Vary your backspin to set up a forehand smash in this Chinese-language table tennis game. Play career mode or face a friend over LAN.",
+      url: "https://fizgrad.github.io/TheChopper/",
+      source: CHOPPER_REPO,
+      action: "play",
+      glow: "#38bdf8",
+      coverImage: "assets/img/the-chopper.webp"
+    },
     {
       title: "Paratopia",
       desc: "《伞国》改编自同名小说的单人第一人称 3D 像素探索解谜 RPG。",
@@ -135,6 +151,15 @@
   ];
 
   var otherRepos = [
+    {
+      title: "TheChopper",
+      desc: "《削球手》的游戏源码。用 Canvas 2D 绘制球场和击球动作，通过 WebRTC 实现双人对战，也可打包成离线单文件版。",
+      descEn: "Source for TheChopper, with Canvas 2D animation, WebRTC multiplayer, and a single-file build for offline play.",
+      url: CHOPPER_REPO,
+      tags: ["JavaScript", "Canvas", "WebRTC"],
+      glow: "#38bdf8",
+      icon: "paddle"
+    },
     {
       title: "SigmaDown",
       desc: "基于 Tauri 与系统 WebView 的 Markdown 桌面阅读与编辑应用，支持分栏实时预览、代码高亮、数学公式与 Mermaid 图表。",
@@ -276,6 +301,8 @@
   ];
 
   var icons = {
+    paddle: "M5.5 13.5a7.5 7.5 0 1 1 9 5L11 18l-5 4-3-3 4-5z M6 9l9 9 M5 5a1.75 1.75 0 1 1-3.5 0A1.75 1.75 0 0 1 5 5Z",
+    play: "M6 4v16l13-8z",
     document: "M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8z M14 2v6h6 M8 12h8 M8 16h5",
     laptop: "M4 17V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v12M2 17h20l-1 3H3zM9 9l-2 2 2 2m6-4 2 2-2 2",
     chat: "M20 16a3 3 0 0 1-3 3h-7l-6 3 1-5a4 4 0 0 1-2-3V7a3 3 0 0 1 3-3h6M18 2c.3 3.5 1 4.5 4 5-3 .5-3.7 1.5-4 5-.3-3.5-1-4.5-4-5 3-.5 3.7-1.5 4-5ZM8 11h4m-4 3h6",
@@ -323,14 +350,28 @@
     return holder;
   }
 
+  function cardLink(url, className, label, children) {
+    var link = el("a", { class: className, href: url }, children);
+    if (/^https?:/.test(url)) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", label + (lang === "en" ? " (opens in a new tab)" : "（在新标签页打开）"));
+    }
+    return link;
+  }
+
   function buildCard(item) {
     var title = BlogCatalog.localized(item, "title", lang);
     var card = el("article", { class: item.soon ? "card card-soon" : "card" });
     card.style.setProperty("--card-glow", item.glow);
 
-    if (item.cover) {
+    if (item.cover || item.coverImage) {
       var cover = el("div", { class: "project-cover", "aria-hidden": "true" });
-      cover.style.setProperty("--cover-position", item.cover);
+      if (item.coverImage) {
+        cover.appendChild(el("img", { src: item.coverImage, alt: "", decoding: "async" }));
+      } else {
+        cover.style.setProperty("--cover-position", item.cover);
+      }
       card.appendChild(cover);
     } else {
       card.appendChild(icon(item.icon, "card-icon"));
@@ -340,19 +381,27 @@
     if (item.soon) {
       heading.textContent = title;
       card.appendChild(el("span", { class: "badge" }, t("soon")));
+    } else if (item.source) {
+      card.classList.add("card-featured");
+      heading.textContent = title;
     } else {
-      var link = el("a", { class: "card-link", href: item.url }, title);
+      var link = cardLink(item.url, "card-link", title, title);
       if (item.recommend && item.tags) link.title = item.tags.join(" · ");
-      if (/^https?:/.test(item.url)) {
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.setAttribute("aria-label", title + (lang === "en" ? " (opens in a new tab)" : "（在新标签页打开）"));
-      }
       heading.appendChild(link);
       card.appendChild(icon("arrow", "card-arrow"));
     }
     card.appendChild(heading);
     card.appendChild(el("p", { class: "card-desc" }, BlogCatalog.localized(item, "desc", lang)));
+    if (item.source) {
+      card.appendChild(el("div", { class: "project-actions" }, [
+        cardLink(item.url, "card-link project-play", t(item.action) + " · " + title, [
+          icon("play", "project-action-icon"), t(item.action)
+        ]),
+        cardLink(item.source, "project-source", t("source") + " · " + title, [
+          t("source"), icon("arrow", "project-action-icon")
+        ])
+      ]));
+    }
     if (item.tags && !item.recommend) {
       card.appendChild(el("div", { class: "card-tags" }, item.tags.map(function (tag) {
         return el("span", { class: "tag" }, tag);
@@ -600,6 +649,7 @@
     if (hamburger && navMenu) {
       var mobileMenu = window.matchMedia("(max-width: 800px)");
       var previousBodyOverflow = null;
+      var menuWidth;
       hamburger.setAttribute("aria-controls", navMenu.id);
       hamburger.setAttribute("aria-expanded", "false");
       closeMenu = function (restoreFocus) {
@@ -623,6 +673,7 @@
       };
       function openMenu() {
         if (!mobileMenu.matches || navMenu.classList.contains("open")) return;
+        menuWidth = window.innerWidth;
         previousBodyOverflow = bodyEl.style.overflow;
         navMenu.classList.add("open");
         hamburger.classList.add("open");
@@ -648,10 +699,8 @@
           closeMenu(true);
         }
       });
-      var menuWidth = window.innerWidth;
       window.addEventListener("resize", function () {
-        if (menuWidth !== window.innerWidth) closeMenu();
-        menuWidth = window.innerWidth;
+        if (navMenu.classList.contains("open") && menuWidth !== window.innerWidth) closeMenu();
       });
       document.querySelector(".nav-logo").addEventListener("click", closeMenu);
     }

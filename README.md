@@ -82,7 +82,8 @@ node tools/translate-blog.mjs --check
 
 - 个人信息和社交链接在 `index.html`，首页中英文文案在 `assets/js/main.js` 的 `I18N` 字典。
 - 在同一脚本中编辑 `pagesProjects`、`otherRepos`、`tools` 和 `recommend`，分别维护项目、仓库、站内工具与推荐链接。
-- 首页主图为透明背景的 `assets/img/glass-planet.webp`。六张项目插图按两列三行拼在 `assets/img/project-covers.webp` 中，每项的 `cover` 指定横向和纵向的 CSS 背景位置。
+- 首页主图为透明背景的 `assets/img/glass-planet.webp`。项目可用 `cover` 指定在两列三行合图 `assets/img/project-covers.webp` 中的位置，也可用 `coverImage` 引用独立封面。
+- [TheChopper · 削球手](https://fizgrad.github.io/TheChopper/) 的封面取自[游戏仓库](https://github.com/Fizgrad/TheChopper)的 `assets/cover.png`，缩放后保存在 `assets/img/the-chopper.webp`。项目卡片的 `url` 指向游戏，`source` 指向源码。
 - 主题、语言和项目视图分别保存在浏览器的 `theme`、`lang` 和 `fizgrad.project-view` 中。
 - 博客分类：在 `assets/js/blog-catalog.js` 中维护主题，在 `blog/posts.json` 中给文章设置 `category`。每篇文章只有一个主分类，未分类文章会自动进入“其他文章”，不会从列表丢失。
 

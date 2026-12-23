@@ -149,20 +149,31 @@ try {
   await evaluate(`document.querySelector('[data-view="list"]').click()`);
   await navigate('/index.html#projects', `location.pathname === '/index.html' && document.querySelector('#pages-grid.is-list')`);
   assert.equal(await evaluate(`document.querySelector('[data-view="list"]').getAttribute('aria-pressed')`), 'true');
+  const chopperLinks = `Array.from(document.querySelectorAll('#pages-grid .project-actions a, #repos-grid a'))
+    .filter(link => link.href.includes('/TheChopper')).map(link => link.href)`;
+  const game = 'https://fizgrad.github.io/TheChopper/';
+  const sourceRepo = 'https://github.com/Fizgrad/TheChopper';
+  assert.deepEqual(await evaluate(chopperLinks), [game, sourceRepo, sourceRepo]);
   await evaluate(`document.querySelector('[data-view="grid"]').click()`);
   assert.equal(await evaluate(`document.querySelector('#pages-grid').classList.contains('is-list')`), false);
   assert.equal(await evaluate(`document.querySelectorAll('.card-soon a').length`), 0);
   await evaluate(`(async () => {
     await document.querySelector('.planet').decode();
+    await document.querySelector('.card-featured .project-cover img').decode();
     const cover = new Image();
     cover.src = 'assets/img/project-covers.webp';
     await cover.decode();
   })()`);
+  // The full-card play link must leave the source button clickable.
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.card-featured .project-actions a'), link => {
+    const rect = link.getBoundingClientRect();
+    return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('a')?.href;
+  })`), [game, sourceRepo]);
   await checkWidth();
   await cdp('Emulation.setEmulatedMedia', { features: [] }, session);
   console.log('PASS: artwork, project layouts, theme, and tool links after loading and translation');
 
-  await navigate('/#blog', `document.querySelectorAll('.blog-folder').length === ${groups.length}`);
+  await navigate('/#blog', `location.pathname === '/' && location.hash === '#blog' && document.querySelectorAll('.blog-folder').length === ${groups.length}`);
   assert.equal(await evaluate(`Array.from(document.querySelectorAll('.blog-folder-count')).reduce((n, e) => n + parseInt(e.textContent), 0)`), posts.length);
   await checkWidth();
   await evaluate(`document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('blog').scrollIntoView(); window.scrollBy(0, -90);`);
